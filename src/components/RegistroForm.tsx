@@ -6,6 +6,7 @@ import styles from "./RegistroForm.module.css";
 import QrDownloader from "@/components/QrDownloader";
 import TurnstileCaptcha from "@/components/TurnstileCaptcha";
 import { cleanSlugInput, isValidSlug } from "@/lib/reserved-slugs";
+import { trackMetaEvent } from "@/components/analytics/MetaPixel";
 
 interface RegistroFormProps {
   initialPlan?: string;
@@ -148,6 +149,16 @@ export default function RegistroForm({
 
       const data = await res.json();
       if (res.ok && data.success && data.slug) {
+        trackMetaEvent(
+          "CompleteRegistration",
+          {
+            content_name: "Registro Negocio",
+            currency: "CLP",
+            value: 0,
+            status: true,
+          },
+          data.eventId,
+        );
         setCreatedSlug(data.slug);
         setStep(3);
         if (onSuccess) onSuccess(data.slug);

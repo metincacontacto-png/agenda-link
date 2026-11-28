@@ -6,6 +6,7 @@ import styles from "./SubscriptionCheckoutModal.module.css";
 import TurnstileCaptcha from "@/components/TurnstileCaptcha";
 import { cleanSlugInput, isValidSlug } from "@/lib/reserved-slugs";
 import { SUBSCRIPTION_PLANS, getPlanPricing } from "@/features/businesses/subscription-policy";
+import { trackMetaEvent } from "@/components/analytics/MetaPixel";
 
 export interface SubscriptionCheckoutModalProps {
   isOpen: boolean;
@@ -240,6 +241,7 @@ function SubscriptionCheckoutModalContent({
       const onboardingData = (await onboardingRes.json()) as {
         success?: boolean;
         slug?: string;
+        eventId?: string;
         error?: string;
       };
 
@@ -248,6 +250,17 @@ function SubscriptionCheckoutModalContent({
         setLoading(false);
         return;
       }
+
+      trackMetaEvent(
+        "CompleteRegistration",
+        {
+          content_name: `Registro con Plan ${plan}`,
+          currency: "CLP",
+          value: 0,
+          status: true,
+        },
+        onboardingData.eventId,
+      );
 
       const checkoutRes = await fetch("/api/subscriptions/checkout", {
         method: "POST",

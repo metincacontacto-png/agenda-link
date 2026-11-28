@@ -13,6 +13,7 @@ import {
 } from "@/server/auth";
 import { requireSession } from "@/server/authorize";
 import { logServerError } from "@/server/observability";
+import { sendMetaConversionsEvent, extractMetaClientData } from "@/server/meta-conversions";
 
 function isUniqueConstraintError(error: unknown): boolean {
   if (typeof error === "object" && error !== null) {
@@ -99,12 +100,39 @@ export async function POST(request: Request) {
   try {
     const created = await createBusinessForOwner(parsed.value, owner);
 
+    const eventId = `reg_${created.business.id}`;
+    const clientData = extractMetaClientData(request);
+
+    // Asynchronously send server conversion to Meta CAPI with deduplication ID
+    void sendMetaConversionsEvent({
+      eventName: "CompleteRegistration",
+      eventId,
+      eventSourceUrl: request.headers.get("referer") || "https://agendalink.cl/registro",
+      userData: {
+        email: parsed.value.email,
+        phone: typeof rawBody.phone === "string" ? rawBody.phone : undefined,
+        firstName: parsed.value.ownerName,
+        clientIp: clientData.clientIp,
+        userAgent: clientData.userAgent,
+        fbp: clientData.fbp,
+        fbc: clientData.fbc,
+      },
+      customData: {
+        content_name: "Registro Negocio",
+        currency: "CLP",
+        value: 0,
+        status: "completed",
+        business_name: created.business.name,
+        business_slug: created.business.slug,
+      },
+    });
+
     const headers = new Headers();
     if (!sessionToken) {
       headers.set("Set-Cookie", sessionCookie(await createSessionToken(created.ownerUserId)));
     }
     return NextResponse.json(
-      { success: true, slug: created.business.slug, business: created.business },
+      { success: true, slug: created.business.slug, business: created.business, eventId },
       { status: 201, headers },
     );
   } catch (error) {

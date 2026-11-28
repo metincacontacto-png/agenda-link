@@ -1,6 +1,7 @@
 import "./globals.css";
 import React from "react";
 import type { Metadata } from "next";
+import MetaPixel from "@/components/analytics/MetaPixel";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://agendalink.cl"),
@@ -42,6 +43,9 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
     title: "AgendaLink",
   },
+  other: {
+    "facebook-domain-verification": "r65bf107pueqd48ysr087gphoyzjkr",
+  },
 };
 
 export default function RootLayout({
@@ -56,7 +60,10 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
       </head>
-      <body>{children}</body>
+      <body>
+        <MetaPixel />
+        {children}
+      </body>
     </html>
   );
 }

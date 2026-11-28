@@ -5,6 +5,7 @@ import Link from "next/link";
 import styles from "./OnboardingForm.module.css";
 import QrDownloader from "@/components/QrDownloader";
 import TurnstileCaptcha from "@/components/TurnstileCaptcha";
+import { trackMetaEvent } from "@/components/analytics/MetaPixel";
 
 interface OnboardingFormProps {
   initialName?: string;
@@ -80,6 +81,16 @@ export default function OnboardingForm({
       });
       const data = await res.json();
       if (data.success) {
+        trackMetaEvent(
+          "CompleteRegistration",
+          {
+            content_name: "Registro Negocio",
+            currency: "CLP",
+            value: 0,
+            status: true,
+          },
+          data.eventId,
+        );
         setCreatedSlug(data.slug);
         setStep(3);
       } else {
