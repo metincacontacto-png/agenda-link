@@ -131,7 +131,14 @@ export default function BillingModal({
               <div style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>
                 {business.billingBypass && "Este negocio cuenta con membresía administrativa sin cobros automáticos."}
                 {!business.billingBypass && isSubscriptionActive && (
-                  `Plan actual: ${SUBSCRIPTION_PLANS[currentPlanKey]?.name || currentPlanKey}. Tu servicio está 100% activo.`
+                  <>
+                    <div>Plan actual: {SUBSCRIPTION_PLANS[currentPlanKey]?.name || currentPlanKey}. Tu servicio está 100% activo.</div>
+                    {business.currentPeriodEnd && (
+                      <div style={{ marginTop: 4, fontWeight: 600, color: "#16a34a" }}>
+                        ✓ Próxima renovación: {new Date(business.currentPeriodEnd).toLocaleDateString("es-CL")}
+                      </div>
+                    )}
+                  </>
                 )}
                 {!business.billingBypass && !isSubscriptionActive && isTrialActive && (
                   "Disfruta de todas las funciones sin restricciones. Puedes suscribirte ahora para garantizar continuidad."

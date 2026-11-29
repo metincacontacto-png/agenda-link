@@ -19,6 +19,7 @@ interface Business {
   subscriptionStatus: string;
   trialEndsAt: string | null;
   subscriptionPlan: string | null;
+  subscriptionId?: string | null;
   currentPeriodEnd: string | null;
   customDomain: string | null;
   mercadoPagoConnected: boolean;
@@ -618,6 +619,24 @@ export default function SuperAdminPage() {
                           <span style={{ fontSize: "11px", color: "var(--text-secondary)" }}>
                             {statusInfo.details}
                           </span>
+                          {biz.subscriptionId && (
+                            <span
+                              style={{
+                                fontSize: "10px",
+                                color: "#0284c7",
+                                background: "rgba(2, 132, 199, 0.08)",
+                                padding: "2px 6px",
+                                borderRadius: "4px",
+                                fontFamily: "monospace",
+                                display: "inline-block",
+                                width: "fit-content",
+                                marginTop: "2px",
+                              }}
+                              title={`ID Preapproval / Suscripción MP: ${biz.subscriptionId}`}
+                            >
+                              💳 MP: {biz.subscriptionId.slice(0, 10)}...
+                            </span>
+                          )}
                           
                           {/* Cambiar estado manual */}
                           <div style={{ display: "flex", alignItems: "center", gap: "4px", marginTop: "4px" }}>

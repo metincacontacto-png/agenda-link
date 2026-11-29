@@ -28,6 +28,7 @@ export async function GET(request: Request) {
         subscriptionStatus: true,
         trialEndsAt: true,
         subscriptionPlan: true,
+        subscriptionId: true,
         currentPeriodEnd: true,
         customDomain: true,
         mercadoPagoAccessToken: true,

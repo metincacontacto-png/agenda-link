@@ -237,6 +237,50 @@ export async function POST(request: Request) {
         return NextResponse.json({ success: true, type: "annual_payment", status }, { status: 200 });
       }
 
+      // Manejo de Pagos Mensuales de Suscripción que llegan con topic=payment
+      const [possibleBusinessId, possiblePlan] = external_reference.includes("_")
+        ? external_reference.split("_")
+        : [external_reference, undefined];
+
+      const businessMatch = await prisma.business.findUnique({
+        where: { id: possibleBusinessId },
+        select: { id: true },
+      });
+
+      if (businessMatch) {
+        if (status === "approved") {
+          const nextPeriod = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+          await prisma.business.update({
+            where: { id: businessMatch.id },
+            data: {
+              subscriptionStatus: "ACTIVE",
+              ...(possiblePlan ? { subscriptionPlan: possiblePlan } : {}),
+              currentPeriodEnd: nextPeriod,
+            },
+          });
+          console.log(`[Mercado Pago Webhook] Negocio ${businessMatch.id} pago mensual acreditado via payment webhook.`);
+        } else if (status === "refunded" || status === "cancelled") {
+          await prisma.business.update({
+            where: { id: businessMatch.id },
+            data: {
+              subscriptionStatus: "CANCELLED",
+            },
+          });
+        }
+        return NextResponse.json({ success: true, type: "monthly_payment", status }, { status: 200 });
+      }
+
+      // De lo contrario, corresponde a una cita de reservas (Appointment)
+      const appointment = await prisma.appointment.findUnique({
+        where: { id: external_reference },
+        select: { id: true },
+      });
+
+      if (!appointment) {
+        console.warn(`[Mercado Pago Webhook] Referencia ${external_reference} no coincide con negocio ni con cita.`);
+        return NextResponse.json({ received: true, ignored: true }, { status: 200 });
+      }
+
       if (status === "approved") {
         await prisma.appointment.update({
           where: { id: external_reference },
