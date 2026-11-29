@@ -9,6 +9,8 @@ export const LEGAL = {
   tribunales: 'Puerto Varas',
   fechaConstitucion: '10-01-2026',
   email: 'hola@agendalink.cl',
+  instagram: 'https://www.instagram.com/agendalink.cl/',
+  instagramHandle: '@agendalink.cl',
   marcaMatriz: 'LINKI GROUP SpA',
   fechaVigencia: '21 de octubre de 2026',
 };

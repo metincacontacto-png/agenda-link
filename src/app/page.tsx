@@ -204,6 +204,21 @@ export default function HomePage() {
             <a href="#precios">Precios</a>
             <a href="#faq">Preguntas</a>
             <a href="mailto:hola@agendalink.cl">Contacto</a>
+            <a
+              href="https://www.instagram.com/agendalink.cl/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram de AgendaLink"
+              title="Instagram @agendalink.cl"
+              style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+              <span>Instagram</span>
+            </a>
           </div>
           <div className={styles.navCta}>
             <Link
@@ -333,7 +348,22 @@ export default function HomePage() {
                       <span>18:30</span>
                     </div>
                   </div>
-                  <div className={styles.bookBtn}>⚡ Agenda tu Cita Online →</div>
+                  <div className={styles.bookBtn}>
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      style={{ verticalAlign: "-2px", marginRight: "6px" }}
+                    >
+                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                    </svg>
+                    Agenda tu Cita Online →
+                  </div>
                 </div>
               </div>
             </div>
@@ -1160,7 +1190,11 @@ export default function HomePage() {
               {billingPeriod === "yearly" ? "$99.900 al año IVA incl. (ahorras 2 meses)" : "Neto: $8.395 + IVA · Boleta o factura con desglose"}
             </p>
             <div className={styles.planPill}>
-              👤 1 profesional
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: "-2px", marginRight: "6px" }}>
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+              1 profesional
             </div>
             <div className={styles.planActions}>
               <button
@@ -1208,7 +1242,13 @@ export default function HomePage() {
               {billingPeriod === "yearly" ? "$289.900 al año IVA incl. (ahorras 2 meses)" : "Neto: $24.361 + IVA · Boleta o factura con desglose"}
             </p>
             <div className={styles.planPill}>
-              👥 2 profesionales
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: "-2px", marginRight: "6px" }}>
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+              2 profesionales
             </div>
             <div className={styles.planActions}>
               <button
@@ -1258,7 +1298,12 @@ export default function HomePage() {
               {billingPeriod === "yearly" ? "$489.900 al año IVA incl. (ahorras 2 meses)" : "Neto: $41.168 + IVA · Boleta o factura con desglose"}
             </p>
             <div className={styles.planPill}>
-              🏢 5 profesionales
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: "-2px", marginRight: "6px" }}>
+                <rect x="4" y="2" width="16" height="20" rx="2" ry="2" />
+                <path d="M9 22v-4h6v4" />
+                <path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01" />
+              </svg>
+              5 profesionales
             </div>
             <div className={styles.planActions}>
               <button
@@ -1366,6 +1411,75 @@ export default function HomePage() {
                 <img src="/logo-horizontal-blanco.png" alt="AgendaLink" className={styles.logoImg} />
               </Link>
               <p>Un link. Todo resuelto. Agenda, clientes y panel para negocios de servicios en Chile.</p>
+              <div style={{ display: "flex", gap: "10px", marginTop: "16px", alignItems: "center" }}>
+                <a
+                  href="https://www.instagram.com/agendalink.cl/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram @agendalink.cl"
+                  title="Instagram @agendalink.cl"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "36px",
+                    height: "36px",
+                    borderRadius: "10px",
+                    background: "rgba(255, 255, 255, 0.08)",
+                    color: "#fff",
+                    textDecoration: "none",
+                  }}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                  </svg>
+                </a>
+                <a
+                  href="https://wa.me/56985967325"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="WhatsApp"
+                  title="WhatsApp +56 9 8596 7325"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "36px",
+                    height: "36px",
+                    borderRadius: "10px",
+                    background: "rgba(255, 255, 255, 0.08)",
+                    color: "#fff",
+                    textDecoration: "none",
+                  }}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                  </svg>
+                </a>
+                <a
+                  href="mailto:hola@agendalink.cl"
+                  aria-label="Correo hola@agendalink.cl"
+                  title="Correo hola@agendalink.cl"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "36px",
+                    height: "36px",
+                    borderRadius: "10px",
+                    background: "rgba(255, 255, 255, 0.08)",
+                    color: "#fff",
+                    textDecoration: "none",
+                  }}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                  </svg>
+                </a>
+              </div>
             </div>
             <div>
               <h6>Producto</h6>
@@ -1390,11 +1504,39 @@ export default function HomePage() {
             <div>
               <h6>Ayuda y Contacto</h6>
               <a href="#faq">Preguntas frecuentes</a>
-              <a href="mailto:hola@agendalink.cl" style={{ color: "var(--brand, #38bdf8)", fontWeight: 600 }}>
-                ✉️ hola@agendalink.cl
+              <a
+                href="mailto:hola@agendalink.cl"
+                style={{ display: "inline-flex", alignItems: "center", gap: "8px", color: "var(--brand, #38bdf8)", fontWeight: 600 }}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                </svg>
+                hola@agendalink.cl
               </a>
-              <a href="https://wa.me/56985967325" target="_blank" rel="noopener noreferrer">
+              <a
+                href="https://wa.me/56985967325"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                </svg>
                 WhatsApp +56 9 8596 7325
+              </a>
+              <a
+                href="https://www.instagram.com/agendalink.cl/"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                </svg>
+                Instagram @agendalink.cl
               </a>
             </div>
             <div>
@@ -1406,7 +1548,21 @@ export default function HomePage() {
           </div>
           <div className={styles.footB}>
             <span>© {new Date().getFullYear()} AgendaLink. Todos los derechos reservados.</span>
-            <span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+              <a href="https://www.instagram.com/agendalink.cl/" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>
+                Instagram @agendalink.cl
+              </a>
+            </span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
               Contacto:{" "}
               <a href="mailto:hola@agendalink.cl" style={{ color: "inherit", textDecoration: "underline" }}>
                 hola@agendalink.cl
