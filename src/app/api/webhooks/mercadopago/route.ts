@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { prisma } from "@/lib/db";
+import { SUBSCRIPTION_PLANS } from "@/features/businesses/subscription-policy";
+import { sendSubscriptionReceiptEmail } from "@/server/email";
 
 function getMercadoPagoAccessToken(): string | undefined {
   try {
@@ -64,7 +66,10 @@ export async function POST(request: Request) {
 
       const [businessId, targetPlan] = rawRef.includes("_") ? rawRef.split("_") : [rawRef, undefined];
 
-      const business = await prisma.business.findUnique({ where: { id: businessId }, select: { id: true } });
+      const business = await prisma.business.findUnique({
+        where: { id: businessId },
+        select: { id: true, name: true, slug: true, email: true, subscriptionPlan: true },
+      });
       if (!business) {
         return NextResponse.json({ received: true, business_not_found: true }, { status: 200 });
       }
@@ -84,6 +89,21 @@ export async function POST(request: Request) {
           },
         });
         console.log(`[Mercado Pago Webhook] Negocio ${businessId} suscripción marcada como ACTIVE.`);
+
+        const effectivePlan = (targetPlan || business.subscriptionPlan || "INDIVIDUAL") as keyof typeof SUBSCRIPTION_PLANS;
+        const planConfig = SUBSCRIPTION_PLANS[effectivePlan] || SUBSCRIPTION_PLANS.INDIVIDUAL;
+        const payerEmail = (subData as { payer_email?: string }).payer_email || business.email;
+        if (payerEmail) {
+          sendSubscriptionReceiptEmail({
+            businessName: business.name,
+            businessSlug: business.slug,
+            payerEmail,
+            planName: planConfig.name,
+            billingPeriod: "monthly",
+            totalAmount: planConfig.price,
+            paymentId: subData.id || resourceId,
+          }).catch((err) => console.error("[Webhook Subscription Receipt Error]", err));
+        }
       } else if (subData.status === "cancelled") {
         await prisma.business.update({
           where: { id: businessId },
@@ -130,7 +150,7 @@ export async function POST(request: Request) {
 
         const business = await prisma.business.findUnique({
           where: { id: businessId },
-          select: { id: true },
+          select: { id: true, name: true, slug: true, email: true, subscriptionPlan: true },
         });
 
         if (business) {
@@ -143,6 +163,21 @@ export async function POST(request: Request) {
                 ...(targetPlan ? { subscriptionPlan: targetPlan } : {}),
               },
             });
+
+            const effectivePlan = (targetPlan || business.subscriptionPlan || "INDIVIDUAL") as keyof typeof SUBSCRIPTION_PLANS;
+            const planConfig = SUBSCRIPTION_PLANS[effectivePlan] || SUBSCRIPTION_PLANS.INDIVIDUAL;
+            const payerEmail = (paymentData as { payer?: { email?: string } }).payer?.email || business.email;
+            if (payerEmail) {
+              sendSubscriptionReceiptEmail({
+                businessName: business.name,
+                businessSlug: business.slug,
+                payerEmail,
+                planName: planConfig.name,
+                billingPeriod: "monthly",
+                totalAmount: planConfig.price,
+                paymentId: resourceId,
+              }).catch((err) => console.error("[Webhook Authorized Payment Receipt Error]", err));
+            }
           } else if (paymentData.status === "rejected") {
             await prisma.business.update({
               where: { id: businessId },
@@ -206,7 +241,7 @@ export async function POST(request: Request) {
 
         const business = await prisma.business.findUnique({
           where: { id: actualBusinessId },
-          select: { id: true },
+          select: { id: true, name: true, slug: true, email: true, subscriptionPlan: true },
         });
 
         if (!business) {
@@ -224,6 +259,21 @@ export async function POST(request: Request) {
             },
           });
           console.log(`[Mercado Pago Webhook] Negocio ${actualBusinessId} pago anual acreditado.`);
+
+          const effectivePlan = (targetPlan || business.subscriptionPlan || "INDIVIDUAL") as keyof typeof SUBSCRIPTION_PLANS;
+          const planConfig = SUBSCRIPTION_PLANS[effectivePlan] || SUBSCRIPTION_PLANS.INDIVIDUAL;
+          const payerEmail = paymentData?.payer?.email || business.email;
+          if (payerEmail) {
+            sendSubscriptionReceiptEmail({
+              businessName: business.name,
+              businessSlug: business.slug,
+              payerEmail,
+              planName: planConfig.name,
+              billingPeriod: "yearly",
+              totalAmount: transaction_amount || planConfig.annualPrice,
+              paymentId: resourceId,
+            }).catch((err) => console.error("[Webhook Annual Receipt Error]", err));
+          }
         } else if (status === "refunded" || status === "cancelled") {
           await prisma.business.update({
             where: { id: actualBusinessId },
@@ -244,7 +294,7 @@ export async function POST(request: Request) {
 
       const businessMatch = await prisma.business.findUnique({
         where: { id: possibleBusinessId },
-        select: { id: true },
+        select: { id: true, name: true, slug: true, email: true, subscriptionPlan: true },
       });
 
       if (businessMatch) {
@@ -259,6 +309,21 @@ export async function POST(request: Request) {
             },
           });
           console.log(`[Mercado Pago Webhook] Negocio ${businessMatch.id} pago mensual acreditado via payment webhook.`);
+
+          const effectivePlan = (possiblePlan || businessMatch.subscriptionPlan || "INDIVIDUAL") as keyof typeof SUBSCRIPTION_PLANS;
+          const planConfig = SUBSCRIPTION_PLANS[effectivePlan] || SUBSCRIPTION_PLANS.INDIVIDUAL;
+          const payerEmail = paymentData?.payer?.email || businessMatch.email;
+          if (payerEmail) {
+            sendSubscriptionReceiptEmail({
+              businessName: businessMatch.name,
+              businessSlug: businessMatch.slug,
+              payerEmail,
+              planName: planConfig.name,
+              billingPeriod: "monthly",
+              totalAmount: transaction_amount || planConfig.price,
+              paymentId: resourceId,
+            }).catch((err) => console.error("[Webhook Monthly Payment Receipt Error]", err));
+          }
         } else if (status === "refunded" || status === "cancelled") {
           await prisma.business.update({
             where: { id: businessMatch.id },

@@ -478,3 +478,186 @@ export async function sendBookingNotifications(data: BookingEmailData): Promise<
     }
   }
 }
+
+export interface SubscriptionReceiptData {
+  businessName: string;
+  businessSlug: string;
+  payerEmail: string;
+  planName: string;
+  billingPeriod: "monthly" | "yearly";
+  totalAmount: number;
+  paymentId?: string;
+}
+
+export function renderSubscriptionReceiptHtml(data: SubscriptionReceiptData): string {
+  const netAmount = Math.round(data.totalAmount / 1.19);
+  const ivaAmount = data.totalAmount - netAmount;
+  const formattedTotal = `$${Math.round(data.totalAmount).toLocaleString("es-CL")}`;
+  const formattedNet = `$${netAmount.toLocaleString("es-CL")}`;
+  const formattedIva = `$${ivaAmount.toLocaleString("es-CL")}`;
+  const periodLabel = data.billingPeriod === "yearly" ? "1 Año (Suscripción Anual)" : "1 Mes (Suscripción Mensual)";
+  const adminUrl = `https://agendalink.cl/admin/${data.businessSlug}`;
+
+  return `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Comprobante de Suscripción AgendaLink</title>
+</head>
+<body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;margin:0;padding:24px 12px;background-color:#f1f5f9;color:#1e293b;">
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:580px;margin:0 auto;background-color:#ffffff;border-radius:18px;border:1px solid #e2e8f0;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,0.06);">
+    <!-- Header -->
+    <tr>
+      <td style="background-color:#0066FF;padding:28px 24px;text-align:center;">
+        <span style="display:inline-block;background:rgba(255,255,255,0.2);color:#ffffff;font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:8px;">
+          Comprobante de Pago Oficial
+        </span>
+        <h1 style="color:#ffffff;margin:0 0 6px 0;font-size:24px;font-weight:900;letter-spacing:-0.02em;">
+          AgendaLink
+        </h1>
+        <p style="color:#e0f2fe;margin:0;font-size:14px;font-weight:500;">
+          Tu suscripción ha sido activada con éxito
+        </p>
+      </td>
+    </tr>
+
+    <!-- Body -->
+    <tr>
+      <td style="padding:28px 24px;">
+        <p style="font-size:15px;line-height:1.6;margin:0 0 20px 0;color:#334155;">
+          ¡Hola! Confirmamos la recepción de tu pago para el plan <strong>${data.planName}</strong> de tu negocio <strong>${data.businessName}</strong>. Tu cuenta se encuentra 100% activa.
+        </p>
+
+        <!-- Summary Table -->
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;overflow:hidden;margin-bottom:20px;">
+          <tr>
+            <td style="padding:12px 16px;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:12px;font-weight:700;text-transform:uppercase;">
+              Negocio
+            </td>
+            <td align="right" style="padding:12px 16px;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:13.5px;font-weight:700;">
+              ${data.businessName}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:12px 16px;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:12px;font-weight:700;text-transform:uppercase;">
+              Plan Contratado
+            </td>
+            <td align="right" style="padding:12px 16px;border-bottom:1px solid #e2e8f0;color:#0066FF;font-size:13.5px;font-weight:800;">
+              Plan ${data.planName} (${periodLabel})
+            </td>
+          </tr>
+          ${data.paymentId ? `
+          <tr>
+            <td style="padding:12px 16px;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:12px;font-weight:700;text-transform:uppercase;">
+              ID de Transacción
+            </td>
+            <td align="right" style="padding:12px 16px;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:12px;font-family:monospace;">
+              ${data.paymentId}
+            </td>
+          </tr>` : ""}
+          <tr>
+            <td style="padding:12px 16px;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:12px;font-weight:700;text-transform:uppercase;">
+              Monto Neto
+            </td>
+            <td align="right" style="padding:12px 16px;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:13.5px;font-weight:600;">
+              ${formattedNet} CLP
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:12px 16px;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:12px;font-weight:700;text-transform:uppercase;">
+              IVA (19%)
+            </td>
+            <td align="right" style="padding:12px 16px;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:13.5px;font-weight:600;">
+              ${formattedIva} CLP
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:14px 16px;color:#0f172a;font-size:13px;font-weight:800;text-transform:uppercase;">
+              Total Pagado
+            </td>
+            <td align="right" style="padding:14px 16px;color:#16a34a;font-size:18px;font-weight:900;">
+              ${formattedTotal} CLP <span style="font-size:11px;color:#64748b;font-weight:600;">(IVA incl.)</span>
+            </td>
+          </tr>
+        </table>
+
+        <!-- Factura Request Card -->
+        <div style="background-color:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:16px 18px;margin-bottom:24px;">
+          <h3 style="margin:0 0 6px 0;font-size:14px;color:#1e40af;font-weight:800;">
+            📄 Solicitud de Factura Electrónica con RUT
+          </h3>
+          <p style="margin:0 0 10px 0;font-size:13px;color:#1e3a8a;line-height:1.5;">
+            Emitimos boleta electrónica para todas las suscripciones. Si operas como <strong>empresa o persona con inicio de actividades</strong> y necesitas Factura Electrónica con crédito fiscal, simplemente <strong>responde a este correo</strong> o escribe a <a href="mailto:hola@agendalink.cl" style="color:#0066FF;font-weight:700;">hola@agendalink.cl</a> con:
+          </p>
+          <ul style="margin:0;padding-left:18px;font-size:12.5px;color:#1e3a8a;line-height:1.6;">
+            <li>Razón Social de tu empresa</li>
+            <li>RUT de la empresa</li>
+            <li>Giro comercial</li>
+            <li>Dirección tributaria y comuna</li>
+          </ul>
+          <p style="margin:10px 0 0 0;font-size:12px;color:#3b82f6;">
+            Te emitiremos y enviaremos la Factura Electrónica timbrada ante el SII a la brevedad.
+          </p>
+        </div>
+
+        <!-- Button -->
+        <div style="text-align:center;margin-bottom:24px;">
+          <a href="${adminUrl}" style="display:inline-block;background-color:#0066FF;color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:12px;font-size:15px;font-weight:800;box-shadow:0 4px 14px rgba(0,102,255,0.3);">
+            Ingresar a mi Panel de Control →
+          </a>
+        </div>
+
+        <!-- Legal Issuer Data -->
+        <div style="border-top:1px solid #f1f5f9;padding-top:16px;font-size:11.5px;color:#64748b;line-height:1.5;">
+          <strong>Datos del Emisor:</strong> LINKI GROUP SpA · RUT: 78.333.254-K · Giro: Servicios informáticos y software · Domicilio: Volcán Tupungato 4010, Puerto Varas, Chile · Contacto: <a href="mailto:hola@agendalink.cl" style="color:#64748b;">hola@agendalink.cl</a>
+        </div>
+      </td>
+    </tr>
+
+    <!-- Footer -->
+    <tr>
+      <td style="background-color:#f8fafc;padding:16px 24px;text-align:center;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;">
+        AgendaLink · La plataforma de agendamiento para Chile · <a href="https://agendalink.cl" style="color:#0066FF;text-decoration:none;">agendalink.cl</a>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+export async function sendSubscriptionReceiptEmail(data: SubscriptionReceiptData): Promise<void> {
+  const html = renderSubscriptionReceiptHtml(data);
+  const subject = `Comprobante de Suscripción Plan ${data.planName} · AgendaLink`;
+
+  // 1. Enviar comprobante al cliente
+  const promises: Promise<SendEmailResult>[] = [
+    sendEmail({
+      to: data.payerEmail,
+      from: "AgendaLink <hola@agendalink.cl>",
+      replyTo: "hola@agendalink.cl",
+      subject,
+      html,
+    }),
+  ];
+
+  // 2. Enviar copia de aviso interno a hola@agendalink.cl (para que el admin sepa que debe emitir en sii.cl)
+  promises.push(
+    sendEmail({
+      to: "hola@agendalink.cl",
+      from: "AgendaLink <hola@agendalink.cl>",
+      subject: `[Aviso de Cobro] ${data.businessName} pagó Plan ${data.planName} ($${data.totalAmount.toLocaleString("es-CL")} CLP)`,
+      html: `<div style="font-family:sans-serif;padding:20px;">
+        <h2>Nuevo pago de suscripción recibido</h2>
+        <p><strong>Negocio:</strong> ${data.businessName} (agendalink.cl/${data.businessSlug})</p>
+        <p><strong>Email del pagador:</strong> ${data.payerEmail}</p>
+        <p><strong>Plan:</strong> Plan ${data.planName} (${data.billingPeriod})</p>
+        <p><strong>Total:</strong> $${data.totalAmount.toLocaleString("es-CL")} CLP (Neto: $${Math.round(data.totalAmount / 1.19).toLocaleString("es-CL")} + IVA: $${(data.totalAmount - Math.round(data.totalAmount / 1.19)).toLocaleString("es-CL")})</p>
+        <p><strong>ID de pago:</strong> ${data.paymentId || "N/A"}</p>
+        <hr/>
+        <p><em>Recuerda emitir la boleta electrónica en sii.cl a nombre del pagador (${data.payerEmail}), o factura si te la solicitan.</em></p>
+      </div>`,
+    }),
+  );
+
+  await Promise.allSettled(promises);
+}
