@@ -63,6 +63,10 @@ const faqs = [
     q: "¿Puedo cambiar de plan o cancelar?",
     a: "Sí. Puedes subir o bajar de plan a medida que tu equipo crece, y cancelar cuando quieras sin permanencia. Con el plan anual obtienes 2 meses gratis ($99.900 al año IVA incluido para el plan Individual).",
   },
+  {
+    q: "¿Cómo puedo contactar a soporte o resolver dudas?",
+    a: "Escríbenos directamente a hola@agendalink.cl o a nuestro WhatsApp +56 9 8596 7325. Respondemos todas tus dudas comerciales y técnicas de inmediato.",
+  },
 ];
 
 export default function HomePage() {
@@ -199,6 +203,7 @@ export default function HomePage() {
             <a href="#linki">Linki IA</a>
             <a href="#precios">Precios</a>
             <a href="#faq">Preguntas</a>
+            <a href="mailto:hola@agendalink.cl">Contacto</a>
           </div>
           <div className={styles.navCta}>
             <Link
@@ -1347,7 +1352,7 @@ export default function HomePage() {
                 Crear mi link
               </button>
             </form>
-            <small>Listo en 5 pasos · Cancela cuando quieras</small>
+            <small>Listo en 5 pasos · Cancela cuando quieras · Contacto: <a href="mailto:hola@agendalink.cl" style={{ color: "inherit", textDecoration: "underline" }}>hola@agendalink.cl</a></small>
           </div>
         </div>
       </div>
@@ -1383,10 +1388,13 @@ export default function HomePage() {
               </Link>
             </div>
             <div>
-              <h6>Ayuda</h6>
+              <h6>Ayuda y Contacto</h6>
               <a href="#faq">Preguntas frecuentes</a>
+              <a href="mailto:hola@agendalink.cl" style={{ color: "var(--brand, #38bdf8)", fontWeight: 600 }}>
+                ✉️ hola@agendalink.cl
+              </a>
               <a href="https://wa.me/56985967325" target="_blank" rel="noopener noreferrer">
-                WhatsApp
+                WhatsApp +56 9 8596 7325
               </a>
             </div>
             <div>
@@ -1398,6 +1406,12 @@ export default function HomePage() {
           </div>
           <div className={styles.footB}>
             <span>© {new Date().getFullYear()} AgendaLink. Todos los derechos reservados.</span>
+            <span>
+              Contacto:{" "}
+              <a href="mailto:hola@agendalink.cl" style={{ color: "inherit", textDecoration: "underline" }}>
+                hola@agendalink.cl
+              </a>
+            </span>
             <span>
               Un producto de <strong>{LEGAL.marcaMatriz}</strong>
             </span>
