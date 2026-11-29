@@ -68,6 +68,7 @@ function SubscriptionCheckoutModalContent({
   const [error, setError] = useState("");
 
   const modalRef = useRef<HTMLDivElement>(null);
+  const backdropMouseDown = useRef(false);
   const firstInputRef = useRef<HTMLInputElement>(null);
 
   // Lock body scroll while modal is mounted
@@ -346,14 +347,26 @@ function SubscriptionCheckoutModalContent({
   return (
     <div
       className={styles.overlay}
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !loading) onClose();
+      onMouseDown={(e) => {
+        backdropMouseDown.current = e.target === e.currentTarget;
+      }}
+      onMouseUp={(e) => {
+        if (e.target === e.currentTarget && backdropMouseDown.current && !loading) {
+          onClose();
+        }
+        backdropMouseDown.current = false;
       }}
       role="presentation"
     >
       <div
         ref={modalRef}
         className={styles.modal}
+        onMouseDown={(e) => {
+          backdropMouseDown.current = false;
+          e.stopPropagation();
+        }}
+        onMouseUp={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="subscription-checkout-title"

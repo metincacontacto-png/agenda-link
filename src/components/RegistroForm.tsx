@@ -200,11 +200,15 @@ export default function RegistroForm({
       {step === 1 && (
         <>
           <div className={styles.header}>
+            <div className={styles.trialBadge}>
+              <span>✨</span>
+              <span>14 días gratis sin compromiso · Sin tarjeta</span>
+            </div>
             <h2 id="registro-title" className={styles.title}>
               Crea tu AgendaLink
             </h2>
             <p className={styles.subtitle}>
-              14 días gratis, sin tarjeta.
+              Comienza a recibir reservas online hoy mismo. Configuración guiada en 1 minuto.
             </p>
           </div>
 
@@ -234,7 +238,7 @@ export default function RegistroForm({
                 name="name"
                 type="text"
                 autoComplete="organization"
-                placeholder="Ej. Valentina Studio"
+                placeholder="Ej. Valentina Studio, Barbería Central, etc."
                 value={formData.name}
                 onChange={handleNameChange}
                 className={styles.input}
@@ -245,7 +249,7 @@ export default function RegistroForm({
             {/* Tu link con prefijo agendalink.cl/ y vista previa */}
             <div className={styles.formGroup}>
               <label htmlFor="reg-slug" className={styles.label}>
-                Tu link
+                Tu link personalizado
               </label>
               <div className={styles.slugInputWrapper}>
                 <span className={styles.slugPrefix}>agendalink.cl/</span>
@@ -261,88 +265,88 @@ export default function RegistroForm({
                   required
                 />
               </div>
-              <div className={styles.previewText}>
-                <span>Vista previa:</span>
-                <span className={styles.previewHighlight}>
+              <div className={styles.previewPill}>
+                <span>🔗 Tu link será:</span>
+                <strong className={styles.previewHighlight}>
                   agendalink.cl/{formData.slug || "tunegocio"}
-                </span>
+                </strong>
               </div>
               {slugError && <div className={styles.fieldError}>{slugError}</div>}
             </div>
 
-            {/* Tu nombre */}
-            <div className={styles.formGroup}>
-              <label htmlFor="reg-owner-name" className={styles.label}>
-                Tu nombre
-              </label>
-              <input
-                id="reg-owner-name"
-                name="ownerName"
-                type="text"
-                autoComplete="name"
-                placeholder="Ej. Valentina Morales"
-                value={formData.ownerName}
-                onChange={(e) => setFormData({ ...formData, ownerName: e.target.value })}
-                className={styles.input}
-                required
-              />
-            </div>
+            {/* Tu nombre y Correo */}
+            <div className={styles.formGrid}>
+              <div className={styles.formGroup}>
+                <label htmlFor="reg-owner-name" className={styles.label}>
+                  Tu nombre y apellido
+                </label>
+                <input
+                  id="reg-owner-name"
+                  name="ownerName"
+                  type="text"
+                  autoComplete="name"
+                  placeholder="Ej. Valentina Morales"
+                  value={formData.ownerName}
+                  onChange={(e) => setFormData({ ...formData, ownerName: e.target.value })}
+                  className={styles.input}
+                  required
+                />
+              </div>
 
-            {/* Correo */}
-            <div className={styles.formGroup}>
-              <label htmlFor="reg-email" className={styles.label}>
-                Correo electrónico
-              </label>
-              <input
-                id="reg-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                placeholder="Ej. contacto@valentina.cl"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className={styles.input}
-                required
-              />
-            </div>
-
-            {/* Contraseña */}
-            <div className={styles.formGroup}>
-              <label htmlFor="reg-password" className={styles.label}>
-                Contraseña para tu cuenta
-              </label>
-              <input
-                id="reg-password"
-                name="password"
-                type="password"
-                autoComplete="new-password"
-                placeholder="Mínimo 8 caracteres"
-                value={formData.password}
-                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                minLength={8}
-                maxLength={128}
-                className={styles.input}
-                required
-              />
-              <div style={{ fontSize: "12px", marginTop: "2px" }}>
-                {!formData.password ? (
-                  <span style={{ color: "#64748b" }}>
-                    Mínimo 8 caracteres (puedes combinar letras, números y símbolos)
-                  </span>
-                ) : formData.password.length < 8 ? (
-                  <span style={{ color: "#f59e0b", fontWeight: 600 }}>
-                    ⚠️ Debe tener al menos 8 caracteres (llevas {formData.password.length} de 8)
-                  </span>
-                ) : (
-                  <span style={{ color: "#16a34a", fontWeight: 600 }}>
-                    ✓ Contraseña válida ({formData.password.length} caracteres)
-                  </span>
-                )}
+              <div className={styles.formGroup}>
+                <label htmlFor="reg-email" className={styles.label}>
+                  Correo electrónico
+                </label>
+                <input
+                  id="reg-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="Ej. contacto@valentina.cl"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className={styles.input}
+                  required
+                />
               </div>
             </div>
 
-            {/* Rubro y Plan */}
+            {/* Contraseña y Rubro */}
             <div className={styles.formGrid}>
+              <div className={styles.formGroup}>
+                <label htmlFor="reg-password" className={styles.label}>
+                  Contraseña para tu cuenta
+                </label>
+                <input
+                  id="reg-password"
+                  name="password"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="Mínimo 8 caracteres"
+                  value={formData.password}
+                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                  minLength={8}
+                  maxLength={128}
+                  className={styles.input}
+                  required
+                />
+                <div style={{ fontSize: "12px", marginTop: "2px" }}>
+                  {!formData.password ? (
+                    <span style={{ color: "#64748b" }}>
+                      Mínimo 8 caracteres (letras, números o símbolos)
+                    </span>
+                  ) : formData.password.length < 8 ? (
+                    <span style={{ color: "#f59e0b", fontWeight: 600 }}>
+                      ⚠️ Mínimo 8 caracteres ({formData.password.length}/8)
+                    </span>
+                  ) : (
+                    <span style={{ color: "#16a34a", fontWeight: 600 }}>
+                      ✓ Contraseña válida ({formData.password.length} caracteres)
+                    </span>
+                  )}
+                </div>
+              </div>
+
               <div className={styles.formGroup}>
                 <label htmlFor="reg-category" className={styles.label}>
                   Rubro
@@ -361,7 +365,10 @@ export default function RegistroForm({
                   <option value="Otros">Otros servicios</option>
                 </select>
               </div>
+            </div>
 
+            {/* Plan y País */}
+            <div className={styles.formGrid}>
               <div className={styles.formGroup}>
                 <label htmlFor="reg-plan" className={styles.label}>
                   Equipo / Plan
@@ -377,30 +384,26 @@ export default function RegistroForm({
                   <option value="2-5 personas">Plan Básico (2 profesionales - $28.990/mes + IVA)</option>
                   <option value="6+ personas">Plan Premium (5 profesionales - $48.990/mes + IVA)</option>
                 </select>
-                <p style={{ fontSize: "11px", color: "#64748b", marginTop: "4px", marginBottom: 0 }}>
-                  14 días gratis, sin tarjeta. Si te gusta, activas tu plan y se renueva automáticamente cada mes.
-                </p>
+              </div>
+
+              <div className={styles.formGroup}>
+                <label htmlFor="reg-country" className={styles.label}>
+                  País
+                </label>
+                <select
+                  id="reg-country"
+                  name="country"
+                  value={formData.country}
+                  onChange={(e) => setFormData({ ...formData, country: e.target.value })}
+                  className={styles.select}
+                >
+                  <option value="Chile">Chile</option>
+                </select>
               </div>
             </div>
 
-            {/* País */}
-            <div className={styles.formGroup}>
-              <label htmlFor="reg-country" className={styles.label}>
-                País
-              </label>
-              <select
-                id="reg-country"
-                name="country"
-                value={formData.country}
-                onChange={(e) => setFormData({ ...formData, country: e.target.value })}
-                className={styles.select}
-              >
-                <option value="Chile">Chile</option>
-              </select>
-            </div>
-
             {/* Casilla de aceptación activa de términos */}
-            <div style={{ margin: "20px 0 16px", display: "flex", alignItems: "flex-start", gap: "10px" }}>
+            <div style={{ margin: "18px 0 14px", display: "flex", alignItems: "flex-start", gap: "10px" }}>
               <input
                 id="reg-terms-accepted"
                 type="checkbox"
@@ -427,7 +430,7 @@ export default function RegistroForm({
             </div>
 
             {/* Verificación de seguridad (Cloudflare Turnstile) */}
-            <div style={{ marginBottom: "16px" }}>
+            <div style={{ marginBottom: "14px" }}>
               <TurnstileCaptcha
                 onVerify={(verified, token) => {
                   setCaptchaVerified(verified);
@@ -452,8 +455,15 @@ export default function RegistroForm({
                 formData.password.length < 8
               }
             >
-              {loading ? "Creando tu link..." : "Crear mi link gratis"}
+              {loading ? "Creando tu AgendaLink..." : "🚀 Crear mi AgendaLink gratis"}
             </button>
+
+            {/* Trust indicators */}
+            <div className={styles.trustBar}>
+              <span className={styles.trustItem}>✓ Sin tarjeta de crédito</span>
+              <span className={styles.trustItem}>✓ Listo en 1 minuto</span>
+              <span className={styles.trustItem}>✓ Cancela cuando quieras</span>
+            </div>
           </form>
         </>
       )}

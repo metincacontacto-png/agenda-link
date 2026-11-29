@@ -80,6 +80,10 @@ export default function HomePage() {
   const [checkoutModalOpen, setCheckoutModalOpen] = useState(false);
   const [checkoutPlan, setCheckoutPlan] = useState<"INDIVIDUAL" | "EQUIPO" | "NEGOCIO">("INDIVIDUAL");
 
+  // Prevent accidental dismissal when dragging/selecting text inside modals
+  const registerBackdropMouseDown = useRef(false);
+  const loginBackdropMouseDown = useRef(false);
+
   // Focus reference for accessibility
   const triggerRef = useRef<HTMLElement | null>(null);
 
@@ -1442,12 +1446,28 @@ export default function HomePage() {
       {registerModalOpen && (
         <div
           className={styles.modalOverlay}
-          onClick={closeRegisterModal}
+          onMouseDown={(e) => {
+            registerBackdropMouseDown.current = e.target === e.currentTarget;
+          }}
+          onMouseUp={(e) => {
+            if (e.target === e.currentTarget && registerBackdropMouseDown.current) {
+              closeRegisterModal();
+            }
+            registerBackdropMouseDown.current = false;
+          }}
           role="dialog"
           aria-modal="true"
           aria-labelledby="registro-title"
         >
-          <div className={styles.modalBox} onClick={(e) => e.stopPropagation()}>
+          <div
+            className={`${styles.modalBox} ${styles.modalBoxWide}`}
+            onMouseDown={(e) => {
+              registerBackdropMouseDown.current = false;
+              e.stopPropagation();
+            }}
+            onMouseUp={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
               className={styles.modalCloseBtn}
               onClick={closeRegisterModal}
@@ -1470,12 +1490,28 @@ export default function HomePage() {
       {loginModalOpen && (
         <div
           className={styles.modalOverlay}
-          onClick={closeLoginModal}
+          onMouseDown={(e) => {
+            loginBackdropMouseDown.current = e.target === e.currentTarget;
+          }}
+          onMouseUp={(e) => {
+            if (e.target === e.currentTarget && loginBackdropMouseDown.current) {
+              closeLoginModal();
+            }
+            loginBackdropMouseDown.current = false;
+          }}
           role="dialog"
           aria-modal="true"
           aria-labelledby="login-modal-title"
         >
-          <div className={styles.modalBox} onClick={(e) => e.stopPropagation()}>
+          <div
+            className={styles.modalBox}
+            onMouseDown={(e) => {
+              loginBackdropMouseDown.current = false;
+              e.stopPropagation();
+            }}
+            onMouseUp={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
               className={styles.modalCloseBtn}
               onClick={closeLoginModal}

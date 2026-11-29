@@ -2289,6 +2289,18 @@
   color: var(--text);
 }
 
+.modalBoxWide {
+  max-width: 680px;
+  padding: 40px 44px;
+}
+
+@media (max-width: 640px) {
+  .modalBoxWide {
+    padding: 28px 20px;
+    border-radius: 20px;
+  }
+}
+
 @keyframes modalScale {
   from {
     transform: scale(0.95);
