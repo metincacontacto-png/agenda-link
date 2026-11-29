@@ -91,6 +91,15 @@ export default function AdminHeader({
     }
   };
 
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } catch (err) {
+      console.error("Error during logout:", err);
+    }
+    window.location.href = "/";
+  };
+
   const daysRemaining = getTrialDaysRemaining(business.trialEndsAt);
   const isTrial = business.subscriptionStatus === "TRIALING" && !business.billingBypass;
 
@@ -304,7 +313,13 @@ export default function AdminHeader({
             <button className={styles.profileDropdownItem} disabled title="No hay tutoriales publicados todavía">Tutoriales no disponibles</button>
             <button className={styles.profileDropdownItem} onClick={() => { onTabChange("administracion"); onSettingsTabChange("pagos"); onProfileDropdownChange(false); }}>Cobros con Mercado Pago</button>
             <div className={styles.profileDropdownDivider} />
-            <Link href="/" className={styles.profileDropdownItemLogout}>Cerrar sesión</Link>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className={styles.profileDropdownItemLogout}
+            >
+              Cerrar sesión
+            </button>
           </div>
         )}
       </div>

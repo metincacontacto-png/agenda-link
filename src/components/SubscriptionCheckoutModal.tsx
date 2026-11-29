@@ -642,7 +642,10 @@ function SubscriptionCheckoutModalContent({
               className={styles.form}
             >
               <div className={styles.existingHint}>
-                Si ya tienes un negocio creado en AgendaLink, ingresa el link de tu agenda para continuar al pago y activar tu plan inmediatamente.
+                Si ya tienes un negocio registrado en AgendaLink, ingresa tu link para continuar al pago y activar tu plan inmediatamente.
+              </div>
+              <div style={{ fontSize: "12px", color: "#64748b", margin: "-6px 0 12px", lineHeight: "1.45" }}>
+                🔒 El acceso a tu panel siempre está protegido. Si estás en un equipo nuevo o sin sesión activa, te solicitará tu correo y contraseña habituales.
               </div>
 
               <div className={styles.formGroup}>

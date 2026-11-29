@@ -1543,7 +1543,7 @@ export default function HomePage() {
               Iniciar sesión con Email y Contraseña →
             </Link>
 
-            <div className={styles.divider}>o ir directo con el link de tu negocio</div>
+            <div className={styles.divider}>o acceso directo si ya tienes sesión iniciada</div>
 
             <form onSubmit={handleLoginSubmit}>
               <div className={styles.formGroup}>
@@ -1584,6 +1584,9 @@ export default function HomePage() {
                     required
                   />
                 </div>
+                <span style={{ fontSize: "12px", color: "var(--muted)", marginTop: "4px" }}>
+                  Si tu sesión no está abierta en este equipo, te solicitará tu correo y contraseña.
+                </span>
               </div>
 
               <button
