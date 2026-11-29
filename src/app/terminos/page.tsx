@@ -89,13 +89,13 @@ export default function TerminosPage() {
               </p>
               <div style={{ display: "flex", flexDirection: "column", gap: "12px", marginTop: "12px" }}>
                 <div>
-                  <strong>a) Planes y Precios:</strong> Los valores vigentes son:
+                  <strong>a) Planes y Precios:</strong> Los valores de suscripción vigentes son en pesos chilenos (CLP) con el 19% de IVA (Impuesto al Valor Agregado) incluido:
                   <ul style={{ paddingLeft: "20px", marginTop: "4px" }}>
-                    <li><strong>Plan Individual:</strong> $9.990 + IVA al mes (o $99.900 + IVA al año, ahorrando 2 meses). Incluye Linki Secretary.</li>
-                    <li><strong>Plan Básico:</strong> $28.990 + IVA al mes (o $289.900 + IVA al año, ahorrando 2 meses). Incluye Linki Secretary y Marketing.</li>
-                    <li><strong>Plan Premium:</strong> $48.990 + IVA al mes (o $489.900 + IVA al año, ahorrando 2 meses). Incluye suite completa de Linki IA.</li>
+                    <li><strong>Plan Individual:</strong> $9.990 CLP al mes (IVA incluido, correspondiente a $8.395 neto + $1.595 IVA) o $99.900 CLP al año (IVA incluido, correspondiente a $83.950 neto + $15.950 IVA, ahorrando 2 meses). Incluye 1 profesional y Linki Secretary.</li>
+                    <li><strong>Plan Básico:</strong> $28.990 CLP al mes (IVA incluido, correspondiente a $24.361 neto + $4.629 IVA) o $289.900 CLP al año (IVA incluido, correspondiente a $243.613 neto + $46.287 IVA, ahorrando 2 meses). Incluye hasta 2 profesionales, Linki Secretary y Marketing.</li>
+                    <li><strong>Plan Premium:</strong> $48.990 CLP al mes (IVA incluido, correspondiente a $41.168 neto + $7.822 IVA) o $489.900 CLP al año (IVA incluido, correspondiente a $411.681 neto + $78.219 IVA, ahorrando 2 meses). Incluye hasta 5 profesionales y la suite completa de Linki IA.</li>
                   </ul>
-                  Todos los precios se expresan en Pesos Chilenos (CLP) más el 19% de IVA (Impuesto al Valor Agregado), el cual se detallará en la respectiva boleta o factura electrónica.
+                  El checkout de pago procesa exactamente este monto final. LINKI GROUP SpA emitirá la boleta o factura electrónica correspondiente detallando el desglose entre valor neto e IVA conforme a las disposiciones tributarias vigentes en Chile.
                 </div>
                 <div>
                   <strong>b) Prueba Gratuita de 14 Días y Estado al Día 15:</strong> Todo nuevo negocio dispone de 14 días corridos de prueba gratuita sin requerir tarjeta de crédito para registrarse. Al llegar el <strong>día 15</strong>, si el Negocio no ha suscrito un plan de pago, el acceso administrativo y la posibilidad de que los clientes agenden citas quedarán temporalmente en pausa hasta que se seleccione y abone un plan.
@@ -161,7 +161,7 @@ export default function TerminosPage() {
                 7. Procesamiento de Pagos y Flujo de Dinero
               </h2>
               <p>
-                AgendaLink ofrece integración con Mercado Pago (Redcompra, tarjetas de débito y crédito) o pago directo en el local.
+                AgendaLink ofrece integración con Mercado Pago (tarjetas de débito con Redcompra/Webpay, tarjetas de crédito bancarias y saldo en cuenta Mercado Pago) o pago directo en el local.
               </p>
               <ul style={{ paddingLeft: "20px", marginTop: "8px", display: "flex", flexDirection: "column", gap: "8px" }}>
                 <li><strong>Cobro Directo del Negocio:</strong> Cada Negocio conecta su propia cuenta de Mercado Pago o percibe directamente los pagos presenciales en su establecimiento. Los pagos efectuados por los clientes finales por servicios reservados se acreditan de manera directa e íntegra en la cuenta del Negocio.</li>

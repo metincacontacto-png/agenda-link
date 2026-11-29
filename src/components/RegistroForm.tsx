@@ -380,9 +380,9 @@ export default function RegistroForm({
                   onChange={(e) => setFormData({ ...formData, teamSize: e.target.value })}
                   className={styles.select}
                 >
-                  <option value="1 persona">Plan Individual (1 profesional - $9.990/mes + IVA)</option>
-                  <option value="2-5 personas">Plan Básico (2 profesionales - $28.990/mes + IVA)</option>
-                  <option value="6+ personas">Plan Premium (5 profesionales - $48.990/mes + IVA)</option>
+                  <option value="1 persona">Plan Individual (1 profesional - $9.990/mes IVA incl.)</option>
+                  <option value="2-5 personas">Plan Básico (2 profesionales - $28.990/mes IVA incl.)</option>
+                  <option value="6+ personas">Plan Premium (5 profesionales - $48.990/mes IVA incl.)</option>
                 </select>
               </div>
 

@@ -90,7 +90,7 @@ export async function POST(request: Request) {
       process.env.NEXT_PUBLIC_APP_URL ||
       "https://agendalink.cl";
 
-    const payerEmail = sessionUser?.email || business.email || "contacto@agendalink.cl";
+    const payerEmail = sessionUser?.email || business.email || "hola@agendalink.cl";
     const billingPeriod: "monthly" | "yearly" = rawBillingPeriod === "yearly" ? "yearly" : "monthly";
 
     if (billingPeriod === "yearly") {

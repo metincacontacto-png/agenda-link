@@ -379,7 +379,7 @@ function SubscriptionCheckoutModalContent({
                 <h2 id="subscription-checkout-title" className={styles.title}>
                   Contratar Plan {planName}
                 </h2>
-                <span className={styles.priceBadge}>{pricing.formatted}</span>
+                <span className={styles.priceBadge}>{pricing.formatted} (IVA incluido)</span>
               </div>
             </div>
             <button
@@ -624,13 +624,13 @@ function SubscriptionCheckoutModalContent({
                   </>
                 ) : (
                   <span>
-                    Continuar al Pago Seguro con Mercado Pago ({pricing.formatted})
+                    Continuar al Pago Seguro con Mercado Pago ({pricing.formatted} IVA incl.)
                   </span>
                 )}
               </button>
 
               <div className={styles.trustFooter}>
-                <span>🔒 Pagos cifrados por Mercado Pago · Cancela en cualquier momento sin permanencia</span>
+                <span>🔒 Pagos cifrados por Mercado Pago · Monto total con IVA incluido (Boleta o Factura disponible) · Cancela sin permanencia</span>
               </div>
             </form>
           ) : (
@@ -683,13 +683,13 @@ function SubscriptionCheckoutModalContent({
                   </>
                 ) : (
                   <span>
-                    Pagar suscripción con Mercado Pago ({pricing.formatted})
+                    Pagar suscripción con Mercado Pago ({pricing.formatted} IVA incl.)
                   </span>
                 )}
               </button>
 
               <div className={styles.trustFooter}>
-                <span>🔒 Redirección oficial y protegida hacia Mercado Pago</span>
+                <span>🔒 Redirección oficial y protegida hacia Mercado Pago · Monto total con IVA incluido</span>
               </div>
             </form>
           )}

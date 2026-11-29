@@ -14,7 +14,7 @@ const convos = [
     n: "Linki Secretary",
     m: [
       { type: "in", text: "Me escribieron preguntando si tengo hora para manicura mañana en la tarde. ¿Qué le respondo?" },
-      { type: "out", text: 'Mañana martes tienes libre 15:30 y 18:30 con Valentina. Te sugiero: "¡Hola! Sí, tengo 15:30 o 18:30. La manicura rusa cuesta $18.000. Reserva aquí en 20 segundos: agendalink.cl/valentina"' },
+      { type: "out", text: 'Mañana martes tienes libre 15:30 y 18:30 con Valentina. Te sugiero: "¡Hola! Sí, tengo 15:30 o 18:30. La manicura rusa cuesta $18.000. Reserva aquí en 3 simples pasos: agendalink.cl/valentina"' },
       { type: "in", text: "Perfecto, cópialo." },
     ],
   },
@@ -41,7 +41,7 @@ const convos = [
 const faqs = [
   {
     q: "¿Mis clientes necesitan descargar una app o crear cuenta?",
-    a: "No. Entran a tu link desde Instagram, WhatsApp o un QR, eligen servicio, día y hora, y envían su solicitud en unos 20 segundos. Sin registro ni descargas.",
+    a: "No. Entran a tu link desde redes sociales, WhatsApp o un QR, eligen servicio, día y hora, y envían su solicitud en menos de un minuto. Sin registro ni descargas.",
   },
   {
     q: "¿Necesito saber de tecnología para configurarlo?",
@@ -57,11 +57,11 @@ const faqs = [
   },
   {
     q: "¿Puedo cobrar al momento de la reserva?",
-    a: "Pagos online con Mercado Pago (Redcompra y tarjetas) o pago en el local.",
+    a: "Pagos online con Mercado Pago (tarjetas de débito con Redcompra/Webpay, crédito y saldo Mercado Pago) o pago directo en el local.",
   },
   {
     q: "¿Puedo cambiar de plan o cancelar?",
-    a: "Sí. Puedes subir o bajar de plan a medida que tu equipo crece, y cancelar cuando quieras sin permanencia. Con el plan anual obtienes 2 meses gratis ($99.900 + IVA al año para el plan Individual).",
+    a: "Sí. Puedes subir o bajar de plan a medida que tu equipo crece, y cancelar cuando quieras sin permanencia. Con el plan anual obtienes 2 meses gratis ($99.900 al año IVA incluido para el plan Individual).",
   },
 ];
 
@@ -76,21 +76,15 @@ export default function HomePage() {
   const [registerModalOpen, setRegisterModalOpen] = useState(false);
   const [registerModalPlan, setRegisterModalPlan] = useState<string | undefined>(undefined);
   const [registerModalSlug, setRegisterModalSlug] = useState<string | undefined>(undefined);
-  const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [checkoutModalOpen, setCheckoutModalOpen] = useState(false);
   const [checkoutPlan, setCheckoutPlan] = useState<"INDIVIDUAL" | "EQUIPO" | "NEGOCIO">("INDIVIDUAL");
 
   // Prevent accidental dismissal when dragging/selecting text inside modals
   const registerBackdropMouseDown = useRef(false);
-  const loginBackdropMouseDown = useRef(false);
 
   // Focus reference for accessibility
   const triggerRef = useRef<HTMLElement | null>(null);
 
-  // Login Form State
-  const [loginSlug, setLoginSlug] = useState("");
-  const [loginLoading, setLoginLoading] = useState(false);
-  const [loginError, setLoginError] = useState("");
 
   // Scroll listener
   useEffect(() => {
@@ -140,15 +134,11 @@ export default function HomePage() {
           setRegisterModalOpen(false);
           triggerRef.current?.focus();
         }
-        if (loginModalOpen) {
-          setLoginModalOpen(false);
-          triggerRef.current?.focus();
-        }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [registerModalOpen, loginModalOpen]);
+  }, [registerModalOpen]);
 
   // Open register modal with optional prefill
   const openRegister = (plan?: string, initialSlug?: string) => {
@@ -172,24 +162,6 @@ export default function HomePage() {
     triggerRef.current?.focus();
   };
 
-  const closeLoginModal = () => {
-    setLoginModalOpen(false);
-    triggerRef.current?.focus();
-  };
-
-  const handleLoginSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!loginSlug) return;
-    setLoginLoading(true);
-    setLoginError("");
-    try {
-      window.location.href = `/admin/${loginSlug}`;
-    } catch (err) {
-      console.error(err);
-      setLoginError("Error de conexión. Inténtalo de nuevo.");
-      setLoginLoading(false);
-    }
-  };
 
   return (
     <div className={styles.landingPage} ref={containerRef}>
@@ -229,17 +201,14 @@ export default function HomePage() {
             <a href="#faq">Preguntas</a>
           </div>
           <div className={styles.navCta}>
-            <button
+            <Link
+              href="/login"
               className={styles.loginBtn}
-              onClick={(e) => {
-                triggerRef.current = e.currentTarget;
-                setLoginModalOpen(true);
-              }}
               aria-label="Iniciar sesión"
             >
               <span className={styles.loginTextDesktop}>Iniciar sesión</span>
               <span className={styles.loginTextMobile}>Entrar</span>
-            </button>
+            </Link>
             <button
               className={`${styles.btn} ${styles.btnPrimary}`}
               onClick={(e) => {
@@ -266,7 +235,7 @@ export default function HomePage() {
               <span className={styles.gradText}>Tú solo atiendes.</span>
             </h1>
             <p className={styles.lead}>
-              Tus clientes eligen servicio, día y hora y te envían su solicitud de reserva. Tú la ves en tu panel. Todo desde un solo link que usan en 20 segundos, sin descargar nada.
+              Tus clientes eligen servicio, día y hora y te envían su solicitud de reserva. Tú la ves en tu panel. Todo desde un solo link que usan en menos de un minuto, sin descargar nada.
             </p>
             <div className={styles.heroCtas}>
               <button
@@ -310,7 +279,7 @@ export default function HomePage() {
                 <div className={styles.notch} />
                 <div className={styles.scrHead}>
                   <div className={styles.avatar}>VS</div>
-                  <h4>Valentina Studio</h4>
+                  <h4>Valentina Studio <span style={{ fontSize: "10px", fontWeight: "700", background: "#e0f2fe", color: "#0369a1", padding: "2px 6px", borderRadius: "6px", marginLeft: "6px", textTransform: "uppercase" }}>Demo</span></h4>
                   <small>Disponible hoy</small>
                 </div>
                 <div className={styles.scrBody}>
@@ -386,7 +355,7 @@ export default function HomePage() {
                 {FEATURES.pagosOnline ? (
                   <>
                     <b>+$18.000 pagado</b>
-                    <small>Mercado Pago (Redcompra y tarjetas)</small>
+                    <small>Mercado Pago (tarjetas y Redcompra)</small>
                   </>
                 ) : (
                   <>
@@ -452,8 +421,8 @@ export default function HomePage() {
       {/* ===== STATS ===== */}
       <div className={`${styles.wrap} ${styles.stats}`}>
         <div className={`${styles.stat} ${styles.rv}`}>
-          <b>20s</b>
-          <span>para que tu cliente reserve, sin crear cuenta</span>
+          <b>&lt; 1 min</b>
+          <span>para que tu cliente reserve en 3 pasos, sin crear cuenta</span>
         </div>
         <div className={`${styles.stat} ${styles.rv}`}>
           <b>24/7</b>
@@ -560,7 +529,7 @@ export default function HomePage() {
             <span className={styles.time}>~5 min</span>
             <div className={styles.num}>3</div>
             <h3>Comparte tu link</h3>
-            <p>Ponlo en tu bio de Instagram, en WhatsApp o imprime tu código QR. Desde ahí, las solicitudes llegan solas.</p>
+            <p>Ponlo en tu bio de Instagram o TikTok, en WhatsApp o imprime tu código QR. Desde ahí, las solicitudes llegan solas.</p>
           </div>
         </div>
       </section>
@@ -645,7 +614,7 @@ export default function HomePage() {
               Pagos online {!FEATURES.pagosOnline && <ProximamenteBadge style={{ marginLeft: 8 }} />}
             </h3>
             <p>
-              Pagos online con Mercado Pago (Redcompra y tarjetas) o pago en el local.
+              Pagos online con Mercado Pago (tarjetas de débito, crédito y Redcompra) o pago en el local.
             </p>
           </div>
 
@@ -699,7 +668,7 @@ export default function HomePage() {
               </svg>
             </div>
             <h3>QR e impresos automáticos</h3>
-            <p>Se generan solos: QR para tu mesón, vitrina o tarjetas, y enlaces listos para Instagram y WhatsApp.</p>
+            <p>Se generan solos: QR para tu mesón, vitrina o tarjetas, y enlaces listos para tu bio de redes sociales y WhatsApp.</p>
             <div className={styles.qrMock} />
           </div>
 
@@ -925,7 +894,10 @@ export default function HomePage() {
                 <main>
                   <div className={styles.dh}>
                     <div>
-                      <h4>Valentina Studio</h4>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                        <h4 style={{ margin: 0 }}>Valentina Studio</h4>
+                        <span style={{ fontSize: "11px", fontWeight: "700", background: "#e2e8f0", color: "#475569", padding: "2px 8px", borderRadius: "6px", textTransform: "uppercase" }}>Negocio Demo</span>
+                      </div>
                       <p>
                         Panel de Administración · Plan Premium · hasta 5 profesionales <span className={styles.ok}>Activo</span>
                       </p>
@@ -984,7 +956,7 @@ export default function HomePage() {
                         <small>PASO 5</small>
                         <span className={styles.ck} />
                         <b>Compartir con Clientes</b>
-                        <em>Publica en Instagram y WhatsApp.</em>
+                        <em>Comparte tu link en redes sociales y WhatsApp.</em>
                       </div>
                     </div>
                   </div>
@@ -1124,7 +1096,7 @@ export default function HomePage() {
                             <i className={styles.lgDot} style={{ background: "#2563eb" }} /> Reservas en línea
                           </span>
                           <span>
-                            <i className={styles.lgDot} style={{ background: "#22d3ee" }} /> Instagram
+                            <i className={styles.lgDot} style={{ background: "#22d3ee" }} /> Redes sociales / Bio
                           </span>
                           <span>
                             <i className={styles.lgDot} style={{ background: "#7c3aed" }} /> Manual
@@ -1174,13 +1146,13 @@ export default function HomePage() {
           {/* Individual */}
           <div className={`${styles.plan} ${styles.rv}`}>
             <h3>Individual</h3>
-            <p className={styles.who}>Para independientes que necesitan de un aliado para controlar y hacer crecer su negocio.</p>
+            <p className={styles.who}>Para independientes que necesitan un aliado para controlar y hacer crecer su negocio.</p>
             <div className={styles.price}>
               {billingPeriod === "monthly" ? "$9.990" : "$8.325"}
-              <small> CLP/mes + IVA</small>
+              <small> CLP/mes (IVA incluido)</small>
             </div>
             <p className={styles.priceNote}>
-              {billingPeriod === "yearly" ? "$99.900 al año + IVA (ahorras 2 meses)" : "Plan mensual sin permanencia"}
+              {billingPeriod === "yearly" ? "$99.900 al año IVA incl. (ahorras 2 meses)" : "Neto: $8.395 + IVA · Boleta o factura con desglose"}
             </p>
             <div className={styles.planPill}>
               👤 1 profesional
@@ -1225,10 +1197,10 @@ export default function HomePage() {
             <p className={styles.who}>Para negocios que buscan organizarse, controlar su administración y hacer crecer sus ventas.</p>
             <div className={styles.price}>
               {billingPeriod === "monthly" ? "$28.990" : "$24.158"}
-              <small> CLP/mes + IVA</small>
+              <small> CLP/mes (IVA incluido)</small>
             </div>
             <p className={styles.priceNote}>
-              {billingPeriod === "yearly" ? "$289.900 al año + IVA (ahorras 2 meses)" : "Plan mensual sin permanencia"}
+              {billingPeriod === "yearly" ? "$289.900 al año IVA incl. (ahorras 2 meses)" : "Neto: $24.361 + IVA · Boleta o factura con desglose"}
             </p>
             <div className={styles.planPill}>
               👥 2 profesionales
@@ -1275,10 +1247,10 @@ export default function HomePage() {
             <p className={styles.who}>Para negocios con equipo que buscan control total y seguimiento personalizado de clientes.</p>
             <div className={styles.price}>
               {billingPeriod === "monthly" ? "$48.990" : "$40.825"}
-              <small> CLP/mes + IVA</small>
+              <small> CLP/mes (IVA incluido)</small>
             </div>
             <p className={styles.priceNote}>
-              {billingPeriod === "yearly" ? "$489.900 al año + IVA (ahorras 2 meses)" : "Plan mensual sin permanencia"}
+              {billingPeriod === "yearly" ? "$489.900 al año IVA incl. (ahorras 2 meses)" : "Neto: $41.168 + IVA · Boleta o factura con desglose"}
             </p>
             <div className={styles.planPill}>
               🏢 5 profesionales
@@ -1317,7 +1289,7 @@ export default function HomePage() {
             </ul>
           </div>
         </div>
-        <p className={styles.plansFoot}>Precios en pesos chilenos más IVA. Cancela o cambia de plan cuando quieras.</p>
+        <p className={styles.plansFoot}>Precios en pesos chilenos con IVA incluido. Emitimos boleta o factura electrónica con desglose de IVA (19%). Cancela o cambia de plan cuando quieras.</p>
       </section>
 
       {/* ===== FAQ ===== */}
@@ -1398,16 +1370,7 @@ export default function HomePage() {
             </div>
             <div>
               <h6>Cuenta</h6>
-              <Link
-                href="/login"
-                onClick={(e) => {
-                  e.preventDefault();
-                  triggerRef.current = e.currentTarget;
-                  setLoginModalOpen(true);
-                }}
-              >
-                Iniciar sesión
-              </Link>
+              <Link href="/login">Iniciar sesión</Link>
               <Link
                 href="/registro"
                 onClick={(e) => {
@@ -1482,122 +1445,6 @@ export default function HomePage() {
               initialSlug={registerModalSlug}
               onClose={closeRegisterModal}
             />
-          </div>
-        </div>
-      )}
-
-      {/* ===== MODAL DE INICIO DE SESIÓN ===== */}
-      {loginModalOpen && (
-        <div
-          className={styles.modalOverlay}
-          onMouseDown={(e) => {
-            loginBackdropMouseDown.current = e.target === e.currentTarget;
-          }}
-          onMouseUp={(e) => {
-            if (e.target === e.currentTarget && loginBackdropMouseDown.current) {
-              closeLoginModal();
-            }
-            loginBackdropMouseDown.current = false;
-          }}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="login-modal-title"
-        >
-          <div
-            className={styles.modalBox}
-            onMouseDown={(e) => {
-              loginBackdropMouseDown.current = false;
-              e.stopPropagation();
-            }}
-            onMouseUp={(e) => e.stopPropagation()}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              className={styles.modalCloseBtn}
-              onClick={closeLoginModal}
-              aria-label="Cerrar"
-            >
-              ✕
-            </button>
-
-            <h3 id="login-modal-title" className={styles.modalTitle}>
-              Iniciar Sesión
-            </h3>
-            <p className={styles.modalSubtitle}>
-              Accede al panel de control de tu negocio en AgendaLink
-            </p>
-
-            {loginError && <div className={styles.modalError}>{loginError}</div>}
-
-            <Link
-              href="/login"
-              className={`${styles.btn} ${styles.btnPrimary}`}
-              style={{
-                width: "100%",
-                justifyContent: "center",
-                marginBottom: "16px",
-                textDecoration: "none",
-                display: "inline-flex",
-              }}
-            >
-              Iniciar sesión con Email y Contraseña →
-            </Link>
-
-            <div className={styles.divider}>o acceso directo si ya tienes sesión iniciada</div>
-
-            <form onSubmit={handleLoginSubmit}>
-              <div className={styles.formGroup}>
-                <label htmlFor="login-modal-slug">Link de tu negocio</label>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    background: "#f8fafc",
-                    border: "1px solid var(--line)",
-                    borderRadius: "12px",
-                    padding: "0 14px",
-                    height: "46px",
-                  }}
-                >
-                  <span style={{ fontSize: "14px", fontWeight: "600", color: "var(--muted)" }}>
-                    agendalink.cl/
-                  </span>
-                  <input
-                    id="login-modal-slug"
-                    type="text"
-                    autoComplete="off"
-                    placeholder="tunegocio"
-                    style={{
-                      border: "none",
-                      background: "none",
-                      outline: "none",
-                      padding: "8px 4px",
-                      fontSize: "14px",
-                      fontWeight: "700",
-                      flex: 1,
-                      color: "var(--text)",
-                    }}
-                    value={loginSlug}
-                    onChange={(e) =>
-                      setLoginSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))
-                    }
-                    required
-                  />
-                </div>
-                <span style={{ fontSize: "12px", color: "var(--muted)", marginTop: "4px" }}>
-                  Si tu sesión no está abierta en este equipo, te solicitará tu correo y contraseña.
-                </span>
-              </div>
-
-              <button
-                type="submit"
-                className={`${styles.btn} ${styles.btnPrimary}`}
-                style={{ width: "100%", marginTop: "16px" }}
-                disabled={loginLoading || !loginSlug}
-              >
-                {loginLoading ? "Verificando..." : "Ingresar a mi Panel"}
-              </button>
-            </form>
           </div>
         </div>
       )}

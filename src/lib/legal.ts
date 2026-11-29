@@ -8,7 +8,7 @@ export const LEGAL = {
   pais: 'Chile',
   tribunales: 'Puerto Varas',
   fechaConstitucion: '10-01-2026',
-  email: 'contacto@agendalink.cl',
+  email: 'hola@agendalink.cl',
   marcaMatriz: 'LINKI GROUP SpA',
   fechaVigencia: '21 de octubre de 2026',
 };

@@ -277,9 +277,9 @@ export default function OnboardingForm({
               <label>
                 Equipo / plan
                 <select name="teamSize" value={formData.teamSize} onChange={handleChange}>
-                  <option value="1 persona">Plan Individual (1 profesional - $9.990/mes + IVA)</option>
-                  <option value="2-5 personas">Plan Básico (2 profesionales - $28.990/mes + IVA)</option>
-                  <option value="6+ personas">Plan Premium (5 profesionales - $48.990/mes + IVA)</option>
+                  <option value="1 persona">Plan Individual (1 profesional - $9.990/mes IVA incl.)</option>
+                  <option value="2-5 personas">Plan Básico (2 profesionales - $28.990/mes IVA incl.)</option>
+                  <option value="6+ personas">Plan Premium (5 profesionales - $48.990/mes IVA incl.)</option>
                 </select>
                 <span style={{ fontSize: "11px", color: "#64748b", marginTop: "4px", display: "block" }}>
                   14 días gratis, sin tarjeta. Si te gusta, activas tu plan y se renueva automáticamente cada mes.
