@@ -207,6 +207,9 @@ export default function SuperAdminPage() {
       if (data.success) {
         setBusinesses(prev => prev.map(biz => {
           if (biz.slug === slug) {
+            if (field === "plan") {
+              return { ...biz, plan: value as string, subscriptionPlan: value as string };
+            }
             return { ...biz, [field]: value };
           }
           return biz;
@@ -659,11 +662,11 @@ export default function SuperAdminPage() {
                       {/* 4. Plan SaaS */}
                       <td>
                         <select
-                          value={biz.plan}
+                          value={biz.subscriptionPlan || biz.plan}
                           disabled={isPlanLoading}
                           onChange={e => handleUpdateField(biz.slug, "plan", e.target.value)}
                           className={styles.tableSelect}
-                          style={biz.plan === "NEGOCIO" ? { borderColor: "var(--primary)", fontWeight: "bold" } : {}}
+                          style={(biz.subscriptionPlan || biz.plan) === "NEGOCIO" ? { borderColor: "var(--primary)", fontWeight: "bold" } : {}}
                         >
                           <option value="INDIVIDUAL">Individual ($9.990)</option>
                           <option value="EQUIPO">Básico ($28.990)</option>

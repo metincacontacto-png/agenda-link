@@ -107,6 +107,7 @@ export async function PUT(request: Request) {
       where: { slug },
       data: {
         plan: plan === undefined ? undefined : plan,
+        subscriptionPlan: plan === undefined ? undefined : plan,
         billingBypass: billingBypass === undefined ? undefined : billingBypass,
         subscriptionStatus: subscriptionStatus === undefined ? undefined : subscriptionStatus,
         customDomain: customDomain === undefined ? undefined : (customDomain ? customDomain.trim().toLowerCase().replace(/^(https?:\/\/)?(www\.)?/, "") : null)
