@@ -101,7 +101,7 @@ export default function AdminDashboard({ params }: { params: Promise<{ slug: str
 
     const [slotHour, slotMinute = 0] = hour.split(":").map((v) => Number.parseInt(v, 10));
     const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), slotHour, slotMinute, 0, 0);
-    const slotEnd = new Date(slotStart.getTime() + 60 * 60 * 1000);
+    const slotEnd = new Date(slotStart.getTime() + 30 * 60 * 1000);
 
     const tempId = `temp-${Date.now()}`;
     const tempBlock = {
@@ -122,7 +122,7 @@ export default function AdminDashboard({ params }: { params: Promise<{ slug: str
           mode: "slot",
           date: dateString,
           slotTime: hour,
-          durationMinutes: 60,
+          durationMinutes: 30,
           reason: "Bloqueo rápido agenda",
         }),
       });

@@ -35,7 +35,7 @@ export default function AgendaTab({
   const getBlockForSlot = (date: Date, hour: string) => {
     const [slotHour, slotMinute = 0] = hour.split(":").map((val) => Number.parseInt(val, 10));
     const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), slotHour, slotMinute, 0, 0).getTime();
-    const slotEnd = slotStart + 60 * 60 * 1000;
+    const slotEnd = slotStart + 30 * 60 * 1000;
 
     return scheduleBlocks.find((block) => {
       const blockStart = new Date(block.startsAt).getTime();
@@ -172,9 +172,9 @@ export default function AgendaTab({
                         <button
                           type="button"
                           className={styles.calendarAddBlockBtn}
-                          title={`Bloquear horario de las ${hour} hrs`}
+                          title={`Bloquear horario de las ${hour} hrs (30 min)`}
                           onClick={() => {
-                            if (window.confirm(`¿Bloquear el horario de las ${hour} hrs para que no esté disponible a los clientes?`)) {
+                            if (window.confirm(`¿Bloquear el turno de las ${hour} hrs (30 min) para que no esté disponible a los clientes?`)) {
                               void onBlockSlot(date, hour);
                             }
                           }}
