@@ -13,8 +13,12 @@ interface BookingContactModalProps {
   cancellationPolicy?: string | null;
   errorMessage?: string;
   submitting: boolean;
+  initialName?: string;
+  initialPhone?: string;
+  initialEmail?: string;
   onClose: () => void;
   onSubmit: (name: string, phone: string, email: string, paymentChoice: "mercadopago" | "local") => void;
+  onChangeTime?: () => void;
 }
 
 export default function BookingContactModal({
@@ -25,14 +29,18 @@ export default function BookingContactModal({
   cancellationPolicy,
   errorMessage,
   submitting,
+  initialName = "",
+  initialPhone = "",
+  initialEmail = "",
   onClose,
   onSubmit,
+  onChangeTime,
 }: BookingContactModalProps) {
   const isFreeService = typeof servicePrice === "number" && servicePrice <= 0;
   const canPayOnline = !isFreeService && !isDemo && acceptsOnlinePayments && FEATURES.pagosOnline;
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
+  const [name, setName] = useState(initialName);
+  const [phone, setPhone] = useState(initialPhone);
+  const [email, setEmail] = useState(initialEmail);
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<"mercadopago" | "local">("mercadopago");
   const paymentMethod: "mercadopago" | "local" = isFreeService ? "local" : (canPayOnline && selectedPaymentMethod === "mercadopago" ? "mercadopago" : "local");
@@ -139,16 +147,45 @@ export default function BookingContactModal({
             role="alert"
             style={{
               background: "#fef2f2",
-              color: "#b91c1c",
-              padding: "10px 14px",
-              borderRadius: "8px",
+              color: "#991b1b",
+              padding: "12px 14px",
+              borderRadius: "10px",
               fontSize: "13px",
               fontWeight: "600",
-              marginBottom: "14px",
+              marginBottom: "16px",
               border: "1px solid #fecaca",
+              display: "flex",
+              flexDirection: "column",
+              gap: "8px",
             }}
           >
-            {errorMessage}
+            <div style={{ display: "flex", alignItems: "flex-start", gap: "8px" }}>
+              <span style={{ fontSize: "15px", lineHeight: "1.2" }}>⚠️</span>
+              <span style={{ flex: 1, lineHeight: "1.4" }}>{errorMessage}</span>
+            </div>
+            {onChangeTime && (
+              <button
+                type="button"
+                onClick={onChangeTime}
+                style={{
+                  alignSelf: "flex-start",
+                  background: "#dc2626",
+                  color: "#ffffff",
+                  border: "none",
+                  borderRadius: "6px",
+                  padding: "6px 14px",
+                  fontSize: "12px",
+                  fontWeight: "700",
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  boxShadow: "0 1px 2px rgba(0,0,0,0.1)",
+                }}
+              >
+                ← Elegir otro horario disponible
+              </button>
+            )}
           </div>
         )}
         <form onSubmit={handleSubmit}>

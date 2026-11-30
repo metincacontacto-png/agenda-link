@@ -172,7 +172,12 @@ export default function AgendaTab({
                         <button
                           type="button"
                           className={styles.calendarAddBlockBtn}
-                          onClick={() => void onBlockSlot(date, hour)}
+                          title={`Bloquear horario de las ${hour} hrs`}
+                          onClick={() => {
+                            if (window.confirm(`¿Bloquear el horario de las ${hour} hrs para que no esté disponible a los clientes?`)) {
+                              void onBlockSlot(date, hour);
+                            }
+                          }}
                         >
                           + Bloquear
                         </button>

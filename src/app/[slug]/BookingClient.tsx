@@ -42,6 +42,12 @@ export default function BookingClient({
   const [showBookingContact, setShowBookingContact] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
+  const [refreshIndex, setRefreshIndex] = useState(0);
+  const [savedContactInfo, setSavedContactInfo] = useState({
+    name: "",
+    phone: "",
+    email: "",
+  });
   const [viewMode, setViewMode] = useState<"landing" | "booking">(() => {
     if (typeof window !== "undefined") {
       const searchParams = new URLSearchParams(window.location.search);
@@ -176,7 +182,7 @@ export default function BookingClient({
       isCancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug, selectedDate, selectedServiceIdsKey, selectedProfessional?.id]);
+  }, [slug, selectedDate, selectedServiceIdsKey, selectedProfessional?.id, refreshIndex]);
 
   const handleToggleService = (service: Service) => {
     setSelectedTime("");
@@ -213,6 +219,7 @@ export default function BookingClient({
     paymentChoice: "mercadopago" | "local" = "mercadopago"
   ) => {
     if (selectedServices.length === 0 || !selectedProfessional) return;
+    setSavedContactInfo({ name: clientName, phone: clientWhatsApp, email: clientEmail });
     setSubmitting(true);
     setModalError(null);
 
@@ -243,9 +250,11 @@ export default function BookingClient({
           window.location.href = redirectUrl;
           return;
         } else {
-          setModalError(
-            result.error || "No se pudo conectar con Mercado Pago. Intenta nuevamente o elige pagar en el local."
-          );
+          const errMsg = result.error || "No se pudo conectar con Mercado Pago. Intenta nuevamente o elige pagar en el local.";
+          setModalError(errMsg);
+          if (res.status === 409 || errMsg.includes("disponible") || errMsg.includes("anticipación")) {
+            setRefreshIndex((prev) => prev + 1);
+          }
           setSubmitting(false);
           return;
         }
@@ -262,7 +271,11 @@ export default function BookingClient({
         setShowBookingContact(false);
         window.location.href = `/${slug}/success?appId=${result.appointment.id}`;
       } else {
-        setModalError(result.error || "Error al agendar la cita. Por favor intenta de nuevo.");
+        const errMsg = result.error || "Error al agendar la cita. Por favor intenta de nuevo.";
+        setModalError(errMsg);
+        if (res.status === 409 || errMsg.includes("disponible") || errMsg.includes("anticipación")) {
+          setRefreshIndex((prev) => prev + 1);
+        }
       }
     } catch (err) {
       console.error(err);
@@ -270,6 +283,13 @@ export default function BookingClient({
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleChangeTimeFromModal = () => {
+    setShowBookingContact(false);
+    setSelectedTime("");
+    setModalError(null);
+    setRefreshIndex((prev) => prev + 1);
   };
 
   const formatPrice = (price: number, currency: string) => {
@@ -406,11 +426,15 @@ export default function BookingClient({
           servicePrice={totalPrice}
           cancellationPolicy={business.cancellationPolicy}
           submitting={submitting}
+          initialName={savedContactInfo.name}
+          initialPhone={savedContactInfo.phone}
+          initialEmail={savedContactInfo.email}
           errorMessage={modalError || undefined}
           onClose={() => {
             setShowBookingContact(false);
             setModalError(null);
           }}
+          onChangeTime={handleChangeTimeFromModal}
           onSubmit={handleBookingSubmit}
         />
       )}

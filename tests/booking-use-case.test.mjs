@@ -114,3 +114,46 @@ test("rejects foreign service and professional records before checking availabil
   assert.equal(calls.slots, 0);
   assert.equal(calls.inserts.length, 0);
 });
+
+test("allows booking within 15-minute notice grace period if slot crossed the cutoff boundary while filling the form", async () => {
+  // Clock is at 10:00 UTC (07:00 Santiago time)
+  const clockAt7 = { now: () => new Date("2030-01-10T10:00:00.000Z") };
+  // 08:50 Santiago time is 11:50 UTC -> 1 hour 50 min away (under 2 hours notice, but within 15 min grace)
+  const nearSlotInput = {
+    ...bookingInput,
+    date: "2030-01-10",
+    time: "08:50",
+  };
+  const { repository, calls } = makeRepository({
+    getAvailableSlots: async () => ["08:50"],
+  });
+  const result = await createBooking(nearSlotInput, {
+    repository,
+    clock: clockAt7,
+    createId: () => "grace-id",
+  });
+
+  assert.equal(result.ok, true);
+  assert.equal(calls.inserts.length, 1);
+});
+
+test("rejects booking that falls well outside the 15-minute notice grace period", async () => {
+  // Clock is at 10:00 UTC (07:00 Santiago time)
+  const clockAt7 = { now: () => new Date("2030-01-10T10:00:00.000Z") };
+  // 08:30 Santiago time is 11:30 UTC -> 1 hour 30 min away (outside 1h 45m threshold)
+  const tooCloseInput = {
+    ...bookingInput,
+    date: "2030-01-10",
+    time: "08:30",
+  };
+  const { repository } = makeRepository();
+  const result = await createBooking(tooCloseInput, {
+    repository,
+    clock: clockAt7,
+  });
+
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 400);
+  assert.match(result.error, /al menos 2 horas de anticipación/);
+});
+

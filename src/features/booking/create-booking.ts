@@ -93,7 +93,11 @@ export async function createBooking(
   if (dateTime.getTime() <= clock.now().getTime()) return rejected(400, "La reserva debe ser futura");
   const minNoticeHours = business.minNoticeHours ?? 2;
   const minRequiredTime = clock.now().getTime() + minNoticeHours * 60 * 60 * 1000;
-  if (dateTime.getTime() < minRequiredTime) {
+  // Margen de tolerancia de 15 minutos: si el cliente seleccionó el horario cuando era válido
+  // pero tardó unos minutos en rellenar sus datos en el modal, permitimos confirmar la cita.
+  const NOTICE_GRACE_MS = 15 * 60 * 1000;
+  const noticeThreshold = Math.max(clock.now().getTime(), minRequiredTime - NOTICE_GRACE_MS);
+  if (dateTime.getTime() < noticeThreshold) {
     return rejected(400, `Las reservas requieren al menos ${minNoticeHours} hora${minNoticeHours === 1 ? "" : "s"} de anticipación`);
   }
 
@@ -115,7 +119,7 @@ export async function createBooking(
     date: input.date,
     timeZone: business.timezone,
     serviceDurationMinutes: totalDuration,
-    minDateTime: new Date(minRequiredTime),
+    minDateTime: new Date(noticeThreshold),
     minNoticeHours,
   });
   if (!availableSlots.includes(input.time)) {
