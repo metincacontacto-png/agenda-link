@@ -15,6 +15,7 @@ interface Props {
   bookedSlots?: string[];
   openDays?: number[];
   isClosed?: boolean;
+  loadingSlots?: boolean;
 }
 
 export default function Calendar({
@@ -27,6 +28,7 @@ export default function Calendar({
   bookedSlots = [],
   openDays = [1, 2, 3, 4, 5, 6],
   isClosed = false,
+  loadingSlots = false,
 }: Props) {
   const days = React.useMemo(() => {
     const list = [];
@@ -237,6 +239,11 @@ export default function Calendar({
               <line x1="14" y1="14" x2="10" y2="18" />
             </svg>
             <p>El negocio se encuentra cerrado en este día. Selecciona otro día en el calendario de arriba.</p>
+          </div>
+        ) : loadingSlots ? (
+          <div className={styles.emptyNotice}>
+            <div className={styles.spinner} />
+            <p>Buscando horarios disponibles...</p>
           </div>
         ) : allSlots.length === 0 ? (
           <div className={styles.emptyNotice}>

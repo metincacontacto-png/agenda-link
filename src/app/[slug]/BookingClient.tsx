@@ -39,6 +39,7 @@ export default function BookingClient({
   const selectedServiceIdsKey = selectedServices.map((s) => s.id).join(",");
 
   const [loading, setLoading] = useState(true);
+  const [loadingSlots, setLoadingSlots] = useState(false);
   const [showBookingContact, setShowBookingContact] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
@@ -101,12 +102,19 @@ export default function BookingClient({
     let isCancelled = false;
 
     async function loadData() {
+      setLoadingSlots(true);
       try {
         const query = new URLSearchParams({ slug, date: selectedDate });
         if (selectedServices.length > 0 && selectedProfessional?.id) {
           query.set("serviceIds", selectedServices.map((s) => s.id).join(","));
           query.set("serviceId", selectedServices[0].id);
           query.set("professionalId", selectedProfessional.id);
+        } else if (typeof window !== "undefined") {
+          const sp = new URLSearchParams(window.location.search);
+          const pServices = sp.get("serviceIds") || sp.get("serviceId");
+          const pProf = sp.get("professionalId");
+          if (pServices) query.set("serviceIds", pServices);
+          if (pProf) query.set("professionalId", pProf);
         }
         const res = await fetch(`/api/availability?${query.toString()}`);
         if (!res.ok) {
@@ -173,6 +181,7 @@ export default function BookingClient({
       } finally {
         if (!isCancelled) {
           setLoading(false);
+          setLoadingSlots(false);
         }
       }
     }
@@ -400,6 +409,7 @@ export default function BookingClient({
           selectedTime={selectedTime}
           slots={slots}
           bookedSlots={bookedSlots}
+          loadingSlots={loadingSlots}
           submitting={submitting}
           formatPrice={formatPrice}
           onBackToLanding={() => setViewMode("landing")}
@@ -412,6 +422,7 @@ export default function BookingClient({
           onSelectDate={(date) => {
             userInteractedWithDate.current = true;
             setSelectedDate(date);
+            setSelectedTime("");
           }}
           onSelectTime={setSelectedTime}
           onBook={handleBookClick}

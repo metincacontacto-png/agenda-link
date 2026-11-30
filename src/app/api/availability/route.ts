@@ -57,14 +57,22 @@ export async function GET(request: Request) {
         ? [serviceId]
         : [];
 
-    if (requestedServiceIds.length > 0 && professionalId) {
-      const professional = publicBusiness.professionals.find((item) => item.id === professionalId);
+    const targetServiceIds = requestedServiceIds.length > 0
+      ? requestedServiceIds
+      : publicBusiness.services.length > 0
+        ? [publicBusiness.services[0].id]
+        : [];
+
+    const targetProfessionalId = professionalId || (publicBusiness.professionals[0]?.id ?? null);
+
+    if (targetServiceIds.length > 0 && targetProfessionalId) {
+      const professional = publicBusiness.professionals.find((item) => item.id === targetProfessionalId);
       if (!professional) {
         return NextResponse.json({ error: "Servicio o profesional no encontrado" }, { status: 404 });
       }
 
       const services: typeof publicBusiness.services = [];
-      for (const id of requestedServiceIds) {
+      for (const id of targetServiceIds) {
         const found = publicBusiness.services.find((item) => item.id === id);
         if (!found) {
           return NextResponse.json({ error: "Servicio o profesional no encontrado" }, { status: 404 });
@@ -76,7 +84,7 @@ export async function GET(request: Request) {
 
       const slotData = await getSlotsForProfessional({
         businessId: publicBusiness.id,
-        professionalId,
+        professionalId: targetProfessionalId,
         date,
         timeZone: publicBusiness.timezone,
         serviceDurationMinutes: totalDuration,
@@ -95,7 +103,7 @@ export async function GET(request: Request) {
           const nextDateStr = nextDateObj.toISOString().slice(0, 10);
           const checkSlots = await getSlotsForProfessional({
             businessId: publicBusiness.id,
-            professionalId,
+            professionalId: targetProfessionalId,
             date: nextDateStr,
             timeZone: publicBusiness.timezone,
             serviceDurationMinutes: totalDuration,
@@ -109,12 +117,14 @@ export async function GET(request: Request) {
       }
     }
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       business: publicBusiness,
       availableSlots,
       bookedSlots,
       nextAvailableDate,
     });
+    response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+    return response;
   } catch (error) {
     logServerError(request, "availability.read.failed", error, { businessId });
     return NextResponse.json({ error: "Error en el servidor" }, { status: 500 });

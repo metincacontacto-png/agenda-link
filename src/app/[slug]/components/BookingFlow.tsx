@@ -18,6 +18,7 @@ interface BookingFlowProps {
   selectedTime: string;
   slots: string[];
   bookedSlots?: string[];
+  loadingSlots?: boolean;
   submitting: boolean;
   serviceLimitWarning?: string | null;
   formatPrice: (price: number, currency: string) => string;
@@ -41,6 +42,7 @@ export default function BookingFlow({
   selectedTime,
   slots,
   bookedSlots = [],
+  loadingSlots = false,
   submitting,
   serviceLimitWarning,
   formatPrice,
@@ -266,6 +268,7 @@ export default function BookingFlow({
             onSelectTime={onSelectTime}
             slots={slots}
             bookedSlots={bookedSlots}
+            loadingSlots={loadingSlots}
           />
         </div>
       )}
