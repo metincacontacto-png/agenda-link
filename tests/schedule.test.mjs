@@ -118,7 +118,7 @@ test("filters out past slots when minDateTime is provided", () => {
   assert.ok(slots.includes("14:30"));
   assert.ok(slots.includes("15:00"));
 
-  // In generateSlots, past slots are retained in bookedSlots (red/occupied) so all hours appear
+  // In generateSlots, past / minDateTime slots are omitted rather than falsely marked as bookedSlots ("Ocupado")
   const fullResult = generateSlots({
     date: "2026-01-05",
     timeZone: "America/Santiago",
@@ -130,8 +130,8 @@ test("filters out past slots when minDateTime is provided", () => {
     appointments: [],
     minDateTime,
   });
-  assert.ok(fullResult.bookedSlots.includes("09:00"));
-  assert.ok(fullResult.bookedSlots.includes("14:00"));
+  assert.ok(!fullResult.bookedSlots.includes("09:00"));
+  assert.ok(!fullResult.bookedSlots.includes("14:00"));
   assert.ok(!fullResult.availableSlots.includes("14:00"));
   assert.ok(fullResult.availableSlots.includes("14:30"));
 });

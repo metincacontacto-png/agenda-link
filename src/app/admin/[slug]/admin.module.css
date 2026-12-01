@@ -507,6 +507,54 @@
   color: #ef4444;
 }
 
+.calendarClosedSlot {
+  width: 100%;
+  height: 100%;
+  min-height: 42px;
+  background: rgba(241, 245, 249, 0.75);
+  border: 1px solid rgba(226, 232, 240, 0.7);
+  border-radius: 6px;
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+.calendarNoticeSlot {
+  width: 100%;
+  height: 100%;
+  min-height: 42px;
+  background: rgba(254, 243, 199, 0.35);
+  border: 1px dashed rgba(217, 119, 6, 0.35);
+  border-radius: 6px;
+  color: #b45309;
+  font-size: 9.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2px 4px;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+.calendarDayClosedPill {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #94a3b8;
+  background: #f1f5f9;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
 /* WhatsApp Sim Styles */
 .chatWindow {
   border: 1px solid rgba(0, 102, 255, 0.08);

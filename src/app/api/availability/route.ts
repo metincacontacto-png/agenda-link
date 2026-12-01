@@ -40,6 +40,7 @@ export async function GET(request: Request) {
         mercadoPagoAccessToken: true,
         professionals: { select: { id: true, name: true, avatar: true } },
         services: { select: { id: true, name: true, duration: true, price: true, imageUrl: true } },
+        schedules: { select: { dayOfWeek: true } },
       },
     });
     if (!business) {

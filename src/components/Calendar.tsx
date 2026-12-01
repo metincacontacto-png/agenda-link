@@ -15,6 +15,7 @@ interface Props {
   bookedSlots?: string[];
   openDays?: number[];
   isClosed?: boolean;
+  minNoticeHours?: number;
   loadingSlots?: boolean;
 }
 
@@ -28,6 +29,7 @@ export default function Calendar({
   bookedSlots = [],
   openDays = [1, 2, 3, 4, 5, 6],
   isClosed = false,
+  minNoticeHours = 2,
   loadingSlots = false,
 }: Props) {
   const days = React.useMemo(() => {
@@ -63,7 +65,7 @@ export default function Calendar({
   }, [days]);
 
   const selectedDayInfo = React.useMemo(() => {
-    if (!selectedDate) return { label: "", shortLabel: "", isToday: false, isTomorrow: false };
+    if (!selectedDate) return { label: "", shortLabel: "", isToday: false, isTomorrow: false, dayOfWeek: null as number | null };
     const todayStr = dateStringAtTimeZone(new Date(), timeZone);
     const [todayY, todayM, todayD] = todayStr.split("-").map(Number);
     const tomorrowObj = new Date(Date.UTC(todayY, todayM - 1, todayD + 1, 12));
@@ -88,8 +90,11 @@ export default function Calendar({
       shortLabel: `${capWeekday} ${d}`,
       isToday,
       isTomorrow,
+      dayOfWeek: dateObj.getUTCDay(),
     };
   }, [selectedDate, timeZone]);
+
+  const isSelectedDayClosed = isClosed || (selectedDayInfo.dayOfWeek !== null && !openDays.includes(selectedDayInfo.dayOfWeek));
 
   const allSlots = React.useMemo(() => {
     return Array.from(new Set([...slots, ...bookedSlots])).sort();
@@ -214,7 +219,9 @@ export default function Calendar({
             <p className={styles.hoursCardSubtitle}>
               {selectedTime
                 ? `Horario elegido: ${selectedTime} hrs`
-                : "Elige la hora que más te acomode para agendar:"}
+                : selectedDayInfo.isToday && minNoticeHours > 0
+                  ? `Para hoy se muestran horarios con al menos ${minNoticeHours} h de anticipación.`
+                  : "Elige la hora que más te acomode para agendar:"}
             </p>
           </div>
 
@@ -228,7 +235,7 @@ export default function Calendar({
           </div>
         </div>
 
-        {isClosed ? (
+        {isSelectedDayClosed ? (
           <div className={styles.emptyNotice}>
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
@@ -251,7 +258,11 @@ export default function Calendar({
               <circle cx="12" cy="12" r="10" />
               <polyline points="12 6 12 12 16 14" />
             </svg>
-            <p>No hay horarios configurados para este día.</p>
+            <p>
+              {selectedDayInfo.isToday && minNoticeHours > 0
+                ? `Ya no quedan horarios disponibles para hoy (se requieren al menos ${minNoticeHours} h de anticipación). Selecciona otro día arriba.`
+                : "No hay horarios disponibles para este día."}
+            </p>
           </div>
         ) : (
           <div className={styles.periodsWrapper}>
@@ -266,7 +277,10 @@ export default function Calendar({
                       <path d="M2 18h20" />
                       <path d="M6 18a6 6 0 0 1 12 0" />
                     </svg>
-                    <span>Mañana (09:00 – 12:30)</span>
+                    <span>
+                      Mañana ({morningSlots[0]}
+                      {morningSlots.length > 1 ? ` – ${morningSlots[morningSlots.length - 1]}` : ""})
+                    </span>
                   </span>
                   {morningSlots.some((s) => !bookedSlots.includes(s)) ? (
                     <span className={styles.periodBadge}>
@@ -297,7 +311,10 @@ export default function Calendar({
                       <path d="m6.34 17.66-1.41 1.41" />
                       <path d="m19.07 4.93-1.41 1.41" />
                     </svg>
-                    <span>Tarde (13:00 – 18:30)</span>
+                    <span>
+                      Tarde ({afternoonSlots[0]}
+                      {afternoonSlots.length > 1 ? ` – ${afternoonSlots[afternoonSlots.length - 1]}` : ""})
+                    </span>
                   </span>
                   {afternoonSlots.some((s) => !bookedSlots.includes(s)) ? (
                     <span className={styles.periodBadge}>

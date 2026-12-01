@@ -92,6 +92,10 @@ export async function GET(request: Request) {
             orderBy: { createdAt: "asc" },
             select: { id: true, name: true, avatar: true },
           },
+          schedules: {
+            orderBy: [{ dayOfWeek: "asc" }, { startMinute: "asc" }],
+            select: { dayOfWeek: true, startMinute: true, endMinute: true },
+          },
         },
       }),
       prisma.appointment.count({ where: { businessId: businessRef.id } }),
@@ -145,7 +149,7 @@ export async function GET(request: Request) {
       appointments,
     } satisfies BusinessAdminDTO;
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       success: true,
       business: businessDTO,
       appointmentsPagination: {
@@ -156,6 +160,8 @@ export async function GET(request: Request) {
         piiRedacted: !canViewSensitive,
       },
     });
+    response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+    return response;
   } catch (error) {
     logServerError(request, "admin.read.failed", error, { businessId });
     return NextResponse.json({ error: "Error en el servidor" }, { status: 500 });

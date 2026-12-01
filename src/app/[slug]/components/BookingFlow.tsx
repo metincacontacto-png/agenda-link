@@ -268,6 +268,8 @@ export default function BookingFlow({
             onSelectTime={onSelectTime}
             slots={slots}
             bookedSlots={bookedSlots}
+            openDays={business.openDays}
+            minNoticeHours={business.minNoticeHours ?? 2}
             loadingSlots={loadingSlots}
           />
         </div>

@@ -1,13 +1,18 @@
 "use client";
 
 import type { BusinessAppointmentDTO } from "@/features/businesses/contracts";
+import { getSlotUtcRange } from "@/features/schedule/use-admin-calendar";
 import styles from "../admin.module.css";
 
 interface AgendaTabProps {
   businessCurrency: string;
+  timeZone: string;
+  minNoticeHours: number;
   weekDates: Date[];
   hourSlots: string[];
   weekRangeLabel: string;
+  isDayOpen: (date: Date) => boolean;
+  isSlotWithinSchedule: (date: Date, hour: string) => boolean;
   getAppointmentsForSlot: (date: Date, hour: string) => BusinessAppointmentDTO[];
   formatPrice: (price: number, currency: string) => string;
   onPreviousWeek: () => void;
@@ -20,9 +25,13 @@ interface AgendaTabProps {
 
 export default function AgendaTab({
   businessCurrency,
+  timeZone,
+  minNoticeHours,
   weekDates,
   hourSlots,
   weekRangeLabel,
+  isDayOpen,
+  isSlotWithinSchedule,
   getAppointmentsForSlot,
   formatPrice,
   onPreviousWeek,
@@ -32,10 +41,11 @@ export default function AgendaTab({
   onBlockSlot,
   onUnblockSlot,
 }: AgendaTabProps) {
+  const nowMs = Date.now();
+  const minNoticeCutoffMs = nowMs + minNoticeHours * 60 * 60 * 1000;
+
   const getBlockForSlot = (date: Date, hour: string) => {
-    const [slotHour, slotMinute = 0] = hour.split(":").map((val) => Number.parseInt(val, 10));
-    const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), slotHour, slotMinute, 0, 0).getTime();
-    const slotEnd = slotStart + 30 * 60 * 1000;
+    const { startMs: slotStart, endMs: slotEnd } = getSlotUtcRange(date, hour, timeZone);
 
     return scheduleBlocks.find((block) => {
       const blockStart = new Date(block.startsAt).getTime();
@@ -71,6 +81,25 @@ export default function AgendaTab({
               <span>⛔</span> Bloquear Día u Horario
             </button>
           )}
+          {minNoticeHours > 0 && (
+            <span
+              title="Los horarios dentro de esta ventana no se muestran disponibles para reservas online"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "4px",
+                fontSize: "11px",
+                fontWeight: "600",
+                color: "#b45309",
+                background: "rgba(254, 243, 199, 0.5)",
+                border: "1px solid rgba(217, 119, 6, 0.25)",
+                borderRadius: "999px",
+                padding: "4px 10px",
+              }}
+            >
+              Anticipación mínima: {minNoticeHours} h
+            </span>
+          )}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
           <button onClick={onPreviousWeek} className={styles.navItemActive} style={{ width: "32px", height: "32px", padding: 0, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "8px", fontWeight: "bold", border: "none", cursor: "pointer" }}>
@@ -94,10 +123,12 @@ export default function AgendaTab({
                 const dayName = date.toLocaleDateString("es-ES", { weekday: "short" });
                 const dayNumber = date.getDate();
                 const isToday = new Date().toDateString() === date.toDateString();
+                const open = isDayOpen(date);
                 return (
-                  <th key={index} className={styles.calendarHeaderCell} style={isToday ? { color: "var(--primary)", borderBottomColor: "var(--primary)" } : {}}>
+                  <th key={index} className={styles.calendarHeaderCell} style={isToday ? { color: "var(--primary)", borderBottomColor: "var(--primary)" } : !open ? { opacity: 0.65 } : {}}>
                     <span style={{ display: "block", textTransform: "capitalize", fontSize: "10px", color: "var(--text-secondary)" }}>{dayName}</span>
-                    <span style={{ fontSize: "16px", fontWeight: "800" }}>{dayNumber}</span>
+                    <span style={{ fontSize: "16px", fontWeight: "800", display: "block" }}>{dayNumber}</span>
+                    {!open && <span className={styles.calendarDayClosedPill}>Cerrado</span>}
                   </th>
                 );
               })}
@@ -110,6 +141,10 @@ export default function AgendaTab({
                 {weekDates.map((date, columnIndex) => {
                   const appointments = getAppointmentsForSlot(date, hour);
                   const block = getBlockForSlot(date, hour);
+                  const withinSchedule = isSlotWithinSchedule(date, hour);
+                  const { startMs: slotStartMs } = getSlotUtcRange(date, hour, timeZone);
+                  const isPast = slotStartMs <= nowMs;
+                  const isWithinNotice = !isPast && minNoticeHours > 0 && slotStartMs <= minNoticeCutoffMs;
 
                   return (
                     <td key={columnIndex} className={styles.calendarCell}>
@@ -121,6 +156,7 @@ export default function AgendaTab({
                             hour: "2-digit",
                             minute: "2-digit",
                             hour12: false,
+                            timeZone,
                           });
                           return (
                             <div key={appointment.id} className={`${styles.appointmentBlock} ${isPaid ? styles.appointmentBlockPaid : ""}`}>
@@ -167,6 +203,21 @@ export default function AgendaTab({
                           >
                             🔓 Desbloquear
                           </button>
+                        </div>
+                      ) : !withinSchedule ? (
+                        <div className={styles.calendarClosedSlot} title="Fuera del horario de atención configurado">
+                          Cerrado
+                        </div>
+                      ) : isPast ? (
+                        <div className={styles.calendarClosedSlot} title="Horario ya transcurrido">
+                          Pasado
+                        </div>
+                      ) : isWithinNotice ? (
+                        <div
+                          className={styles.calendarNoticeSlot}
+                          title={`No disponible para reservas online por tu anticipación mínima de ${minNoticeHours} h`}
+                        >
+                          Anticipación (&lt;{minNoticeHours}h)
                         </div>
                       ) : (
                         <button

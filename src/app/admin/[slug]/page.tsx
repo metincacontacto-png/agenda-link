@@ -42,7 +42,11 @@ export default function AdminDashboard({ params }: { params: Promise<{ slug: str
     loadMoreAppointments,
   } = useAdminBusiness(slug);
   const brandingEditor = useBrandingEditor(business, slug, loadAdminData);
-  const calendar = useAdminCalendar(business?.appointments ?? []);
+  const calendar = useAdminCalendar(
+    business?.appointments ?? [],
+    business?.schedules,
+    business?.timezone || "America/Santiago",
+  );
   const appointmentActions = useAdminAppointmentActions(business?.timezone ?? "UTC", loadAdminData);
 
   const ownerName = business?.ownerName || "Juan Ortega";
@@ -913,9 +917,13 @@ export default function AdminDashboard({ params }: { params: Promise<{ slug: str
         {activeTab === "calendario" && (
           <AgendaTab
             businessCurrency={business.currency}
+            timeZone={business.timezone || "America/Santiago"}
+            minNoticeHours={business.minNoticeHours ?? 2}
             weekDates={calendar.weekDates}
             hourSlots={calendar.hourSlots}
             weekRangeLabel={calendar.weekRangeLabel}
+            isDayOpen={calendar.isDayOpen}
+            isSlotWithinSchedule={calendar.isSlotWithinSchedule}
             getAppointmentsForSlot={calendar.getAppointmentsForSlot}
             formatPrice={formatPrice}
             onPreviousWeek={calendar.onPreviousWeek}

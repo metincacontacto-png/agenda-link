@@ -57,6 +57,11 @@ export interface BusinessAdminDTO {
   }>;
   professionals: ProfessionalDTO[];
   appointments: BusinessAppointmentDTO[];
+  schedules?: Array<{
+    dayOfWeek: number;
+    startMinute: number;
+    endMinute: number;
+  }>;
 }
 
 export interface AdminAppointmentsPaginationDTO {

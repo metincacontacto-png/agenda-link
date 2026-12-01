@@ -253,6 +253,11 @@ export function generateSlots(input: {
       const endsAt = localMinuteToUtc(date, endMinute, timeZone);
       if (!startsAt || !endsAt || endsAt <= startsAt) continue;
 
+      if (minDateTime && startsAt.getTime() <= minDateTime.getTime()) {
+        // Past slot or within the business's minimum notice window: omit instead of falsely labeling as "Ocupado"
+        continue;
+      }
+
       const slotStr = formatMinute(startMinute);
 
       const hasScheduleBlock = blocks.some((block) =>
@@ -271,8 +276,6 @@ export function generateSlots(input: {
       });
 
       if (overlapsAppointment) {
-        booked.add(slotStr);
-      } else if (minDateTime && startsAt.getTime() <= minDateTime.getTime()) {
         booked.add(slotStr);
       } else {
         available.add(slotStr);

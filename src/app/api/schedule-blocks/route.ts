@@ -78,7 +78,9 @@ export async function GET(request: Request) {
       },
     });
 
-    return NextResponse.json({ success: true, blocks, timezone: business.timezone });
+    const response = NextResponse.json({ success: true, blocks, timezone: business.timezone });
+    response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+    return response;
   } catch (error) {
     logServerError(request, "scheduleBlocks.list.failed", error);
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
