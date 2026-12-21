@@ -10,6 +10,8 @@ interface Business {
   slug: string;
   ownerName: string;
   email: string;
+  ownerAccountEmail?: string | null;
+  ownerGlobalRole?: string;
   landingPhone: string | null;
   category: string;
   country: string;
@@ -112,6 +114,134 @@ export default function SuperAdminPage() {
   // States for Maintenance Mode
   const [maintenanceMode, setMaintenanceMode] = useState(false);
   const [isMaintenanceLoading, setIsMaintenanceLoading] = useState(false);
+
+  // States for Reset Password Modal
+  const [resetTarget, setResetTarget] = useState<Business | null>(null);
+  const [resetPasswordValue, setResetPasswordValue] = useState("");
+  const [resetShowPassword, setResetShowPassword] = useState(true);
+  const [resetSubmitting, setResetSubmitting] = useState(false);
+  const [resetError, setResetError] = useState("");
+  const [resetSuccessInfo, setResetSuccessInfo] = useState<{ email: string; password: string } | null>(null);
+  const [resetCopied, setResetCopied] = useState(false);
+
+  // States for Delete Business/Account Modal
+  const [deleteTarget, setDeleteTarget] = useState<Business | null>(null);
+  const [deleteConfirmSlug, setDeleteConfirmSlug] = useState("");
+  const [deleteOrphanUser, setDeleteOrphanUser] = useState(true);
+  const [deleteSubmitting, setDeleteSubmitting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+
+  const generateTempPassword = () => {
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+    const bytes = new Uint8Array(10);
+    crypto.getRandomValues(bytes);
+    let body = "";
+    for (let i = 0; i < bytes.length; i += 1) {
+      body += alphabet[bytes[i] % alphabet.length];
+    }
+    return `AgL-${body.slice(0, 5)}-${body.slice(5)}`;
+  };
+
+  const openResetModal = (biz: Business) => {
+    setResetTarget(biz);
+    setResetPasswordValue(generateTempPassword());
+    setResetShowPassword(true);
+    setResetError("");
+    setResetSuccessInfo(null);
+    setResetCopied(false);
+  };
+
+  const closeResetModal = () => {
+    if (resetSubmitting) return;
+    setResetTarget(null);
+    setResetPasswordValue("");
+    setResetError("");
+    setResetSuccessInfo(null);
+    setResetCopied(false);
+  };
+
+  const handleConfirmResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resetTarget) return;
+    if (resetPasswordValue.length < 8 || resetPasswordValue.length > 128) {
+      setResetError("La contraseña debe tener entre 8 y 128 caracteres.");
+      return;
+    }
+    setResetSubmitting(true);
+    setResetError("");
+    try {
+      const res = await fetch("/api/super-admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "reset_password",
+          slug: resetTarget.slug,
+          newPassword: resetPasswordValue,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        setResetSuccessInfo({
+          email: data.email || resetTarget.ownerAccountEmail || resetTarget.email,
+          password: resetPasswordValue,
+        });
+      } else {
+        setResetError(data.error || "No se pudo restablecer la contraseña.");
+      }
+    } catch {
+      setResetError("Error de conexión al restablecer la contraseña.");
+    } finally {
+      setResetSubmitting(false);
+    }
+  };
+
+  const openDeleteModal = (biz: Business) => {
+    setDeleteTarget(biz);
+    setDeleteConfirmSlug("");
+    setDeleteOrphanUser(true);
+    setDeleteError("");
+  };
+
+  const closeDeleteModal = () => {
+    if (deleteSubmitting) return;
+    setDeleteTarget(null);
+    setDeleteConfirmSlug("");
+    setDeleteError("");
+  };
+
+  const handleConfirmDeleteBusiness = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!deleteTarget) return;
+    if (deleteConfirmSlug.trim() !== deleteTarget.slug) {
+      setDeleteError(`Escribe "${deleteTarget.slug}" exactamente para confirmar.`);
+      return;
+    }
+    setDeleteSubmitting(true);
+    setDeleteError("");
+    try {
+      const res = await fetch("/api/super-admin", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slug: deleteTarget.slug,
+          confirmSlug: deleteConfirmSlug.trim(),
+          deleteOrphanUser,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        setBusinesses((prev) => prev.filter((b) => b.slug !== deleteTarget.slug));
+        setDeleteTarget(null);
+        setDeleteConfirmSlug("");
+      } else {
+        setDeleteError(data.error || "No se pudo eliminar la cuenta.");
+      }
+    } catch {
+      setDeleteError("Error de conexión al eliminar la cuenta.");
+    } finally {
+      setDeleteSubmitting(false);
+    }
+  };
 
   const verifyAndLoad = async () => {
     try {
@@ -518,12 +648,13 @@ export default function SuperAdminPage() {
                 <th>Actividad</th>
                 <th>Bypass (Acceso Libre)</th>
                 <th>Dominio Propio</th>
+                <th>Acciones</th>
               </tr>
             </thead>
             <tbody>
               {filteredBusinesses.length === 0 ? (
                 <tr>
-                  <td colSpan={8} style={{ textAlign: "center", padding: "40px", color: "var(--text-secondary)" }}>
+                  <td colSpan={9} style={{ textAlign: "center", padding: "40px", color: "var(--text-secondary)" }}>
                     No se encontraron negocios con los filtros aplicados.
                   </td>
                 </tr>
@@ -789,6 +920,38 @@ export default function SuperAdminPage() {
                           </div>
                         )}
                       </td>
+
+                      {/* 9. Acciones (Resetear clave / Eliminar cuenta) */}
+                      <td>
+                        <div className={styles.actionGroup}>
+                          <button
+                            type="button"
+                            className={styles.actionBtn}
+                            onClick={() => openResetModal(biz)}
+                            title={`Restablecer contraseña de ${biz.ownerAccountEmail || biz.email || biz.name}`}
+                          >
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <circle cx="7.5" cy="15.5" r="5.5" />
+                              <path d="m21 2-9.6 9.6" />
+                              <path d="m15.5 7.5 3 3L22 7l-3-3" />
+                            </svg>
+                            Reset clave
+                          </button>
+                          <button
+                            type="button"
+                            className={`${styles.actionBtn} ${styles.actionBtnDanger}`}
+                            onClick={() => openDeleteModal(biz)}
+                            title={`Eliminar negocio ${biz.name}`}
+                          >
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M3 6h18" />
+                              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                            </svg>
+                            Borrar
+                          </button>
+                        </div>
+                      </td>
                     </tr>
                   );
                 })
@@ -797,6 +960,253 @@ export default function SuperAdminPage() {
           </table>
         </div>
       </section>
+
+      {/* Modal: Restablecer Contraseña */}
+      {resetTarget && (
+        <div className={styles.modalOverlay} onClick={closeResetModal}>
+          <div className={styles.modalCard} onClick={(e) => e.stopPropagation()}>
+            <div className={styles.modalHeader}>
+              <div>
+                <h3 className={styles.modalTitle}>Restablecer contraseña</h3>
+                <p style={{ margin: "4px 0 0", fontSize: "13px", color: "#64748b" }}>
+                  {resetTarget.name} · <strong>{resetTarget.ownerAccountEmail || resetTarget.email || "Sin email"}</strong>
+                </p>
+              </div>
+              <button type="button" className={styles.modalClose} onClick={closeResetModal} aria-label="Cerrar">
+                ✕
+              </button>
+            </div>
+
+            {resetSuccessInfo ? (
+              <div>
+                <div
+                  style={{
+                    background: "rgba(34, 197, 94, 0.08)",
+                    border: "1px solid rgba(34, 197, 94, 0.3)",
+                    borderRadius: "12px",
+                    padding: "14px 16px",
+                    marginBottom: "16px",
+                  }}
+                >
+                  <div style={{ fontSize: "13px", fontWeight: "700", color: "#15803d", marginBottom: "8px" }}>
+                    Contraseña actualizada correctamente
+                  </div>
+                  <div style={{ fontSize: "12.5px", color: "#1e293b", lineHeight: 1.6 }}>
+                    <div><strong>Correo:</strong> {resetSuccessInfo.email}</div>
+                    <div>
+                      <strong>Nueva clave:</strong>{" "}
+                      <code style={{ background: "#ffffff", padding: "2px 6px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px" }}>
+                        {resetSuccessInfo.password}
+                      </code>
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    className={styles.modalPrimaryBtn}
+                    onClick={async () => {
+                      const text = `Hola, aquí tienes tus nuevos datos de acceso a AgendaLink:\n• Enlace: https://agendalink.cl/login\n• Correo: ${resetSuccessInfo.email}\n• Contraseña temporal: ${resetSuccessInfo.password}`;
+                      await navigator.clipboard.writeText(text).catch(() => undefined);
+                      setResetCopied(true);
+                    }}
+                  >
+                    {resetCopied ? "Copiado ✓" : "Copiar mensaje con clave"}
+                  </button>
+                  {resetTarget.landingPhone && (
+                    <a
+                      href={`https://wa.me/${resetTarget.landingPhone.replace(/\D/g, "")}?text=${encodeURIComponent(
+                        `Hola ${resetTarget.ownerName}, restablecimos tu acceso a AgendaLink:\n\n• Enlace: https://agendalink.cl/login\n• Correo: ${resetSuccessInfo.email}\n• Nueva contraseña: ${resetSuccessInfo.password}`
+                      )}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        padding: "10px 16px",
+                        borderRadius: "10px",
+                        background: "#16a34a",
+                        color: "#ffffff",
+                        fontSize: "13px",
+                        fontWeight: "700",
+                        textDecoration: "none",
+                      }}
+                    >
+                      Enviar por WhatsApp
+                    </a>
+                  )}
+                  <button type="button" className={styles.modalSecondaryBtn} onClick={closeResetModal}>
+                    Listo
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleConfirmResetPassword}>
+                <label style={{ display: "block", fontSize: "12.5px", fontWeight: "700", color: "#334155", marginBottom: "6px" }}>
+                  Nueva contraseña (mínimo 8 caracteres)
+                </label>
+                <div style={{ display: "flex", gap: "8px" }}>
+                  <input
+                    type={resetShowPassword ? "text" : "password"}
+                    value={resetPasswordValue}
+                    onChange={(e) => setResetPasswordValue(e.target.value)}
+                    className={styles.modalInput}
+                    minLength={8}
+                    maxLength={128}
+                    required
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    className={styles.modalSecondaryBtn}
+                    onClick={() => setResetShowPassword((v) => !v)}
+                    style={{ whiteSpace: "nowrap" }}
+                  >
+                    {resetShowPassword ? "Ocultar" : "Ver"}
+                  </button>
+                </div>
+
+                <div style={{ marginTop: "8px" }}>
+                  <button
+                    type="button"
+                    onClick={() => setResetPasswordValue(generateTempPassword())}
+                    style={{
+                      background: "none",
+                      border: "none",
+                      padding: 0,
+                      color: "var(--primary)",
+                      fontSize: "12px",
+                      fontWeight: "700",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Generar otra clave aleatoria
+                  </button>
+                </div>
+
+                {resetError && (
+                  <div className={styles.authError} style={{ marginTop: "12px", marginBottom: 0 }}>
+                    {resetError}
+                  </div>
+                )}
+
+                <div className={styles.modalActions}>
+                  <button type="button" className={styles.modalSecondaryBtn} onClick={closeResetModal} disabled={resetSubmitting}>
+                    Cancelar
+                  </button>
+                  <button type="submit" className={styles.modalPrimaryBtn} disabled={resetSubmitting || resetPasswordValue.length < 8}>
+                    {resetSubmitting ? "Guardando..." : "Guardar nueva clave"}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Eliminar Cuenta / Negocio */}
+      {deleteTarget && (
+        <div className={styles.modalOverlay} onClick={closeDeleteModal}>
+          <div className={styles.modalCard} onClick={(e) => e.stopPropagation()}>
+            <div className={styles.modalHeader}>
+              <div>
+                <h3 className={styles.modalTitle} style={{ color: "#dc2626" }}>
+                  Eliminar cuenta permanentemente
+                </h3>
+                <p style={{ margin: "4px 0 0", fontSize: "13px", color: "#64748b" }}>
+                  Esta acción no se puede deshacer.
+                </p>
+              </div>
+              <button type="button" className={styles.modalClose} onClick={closeDeleteModal} aria-label="Cerrar">
+                ✕
+              </button>
+            </div>
+
+            <div
+              style={{
+                background: "rgba(239, 68, 68, 0.06)",
+                border: "1px solid rgba(239, 68, 68, 0.25)",
+                borderRadius: "12px",
+                padding: "12px 14px",
+                marginBottom: "16px",
+                fontSize: "12.5px",
+                color: "#7f1d1d",
+                lineHeight: 1.55,
+              }}
+            >
+              <div><strong>Negocio:</strong> {deleteTarget.name} (<code>/{deleteTarget.slug}</code>)</div>
+              <div><strong>Dueño:</strong> {deleteTarget.ownerName} ({deleteTarget.ownerAccountEmail || deleteTarget.email || "sin correo"})</div>
+              <div>
+                <strong>Se borrarán:</strong> {deleteTarget._count?.appointments ?? 0} reservas,{" "}
+                {deleteTarget._count?.services ?? 0} servicios, {deleteTarget._count?.professionals ?? 0} profesionales, horarios y bloqueos.
+              </div>
+            </div>
+
+            <form onSubmit={handleConfirmDeleteBusiness}>
+              {deleteTarget.ownerGlobalRole === "SUPER_ADMIN" ? (
+                <p style={{ fontSize: "12px", color: "#475569", margin: "0 0 14px" }}>
+                  El usuario dueño tiene rol <strong>SUPER_ADMIN</strong>: solo se eliminará este negocio y se conservará la cuenta de usuario.
+                </p>
+              ) : (
+                <label
+                  style={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: "8px",
+                    fontSize: "12.5px",
+                    color: "#334155",
+                    marginBottom: "14px",
+                    cursor: "pointer",
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={deleteOrphanUser}
+                    onChange={(e) => setDeleteOrphanUser(e.target.checked)}
+                    style={{ marginTop: "2px" }}
+                  />
+                  <span>
+                    También eliminar el usuario <strong>{deleteTarget.ownerAccountEmail || deleteTarget.email}</strong> si no tiene otros negocios (libera el correo para nuevos registros).
+                  </span>
+                </label>
+              )}
+
+              <label style={{ display: "block", fontSize: "12.5px", fontWeight: "700", color: "#334155", marginBottom: "6px" }}>
+                Escribe <code style={{ background: "#f1f5f9", padding: "2px 6px", borderRadius: "4px" }}>{deleteTarget.slug}</code> para confirmar:
+              </label>
+              <input
+                type="text"
+                value={deleteConfirmSlug}
+                onChange={(e) => setDeleteConfirmSlug(e.target.value)}
+                placeholder={deleteTarget.slug}
+                className={styles.modalInput}
+                autoFocus
+                required
+              />
+
+              {deleteError && (
+                <div className={styles.authError} style={{ marginTop: "12px", marginBottom: 0 }}>
+                  {deleteError}
+                </div>
+              )}
+
+              <div className={styles.modalActions}>
+                <button type="button" className={styles.modalSecondaryBtn} onClick={closeDeleteModal} disabled={deleteSubmitting}>
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className={styles.modalDangerBtn}
+                  disabled={deleteSubmitting || deleteConfirmSlug.trim() !== deleteTarget.slug}
+                >
+                  {deleteSubmitting ? "Eliminando..." : "Eliminar definitivamente"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

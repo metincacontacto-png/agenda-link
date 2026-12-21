@@ -25,11 +25,15 @@ export default function LoginForm() {
       });
 
       if (!response.ok) {
-        setError(
-          response.status === 503
-            ? "El inicio de sesión no está configurado. Inténtalo más tarde."
-            : "Email o contraseña incorrectos."
-        );
+        if (response.status === 429) {
+          setError("Demasiados intentos. Espera un minuto e inténtalo nuevamente.");
+        } else if (response.status === 503) {
+          setError("El servicio de inicio de sesión no está disponible temporalmente. Inténtalo más tarde.");
+        } else if (response.status >= 500) {
+          setError("Ocurrió un error temporal en el servidor. Inténtalo nuevamente en unos segundos.");
+        } else {
+          setError("Email o contraseña incorrectos.");
+        }
         return;
       }
 
