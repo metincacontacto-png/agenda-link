@@ -640,14 +640,14 @@ export default function SuperAdminPage() {
           <table className={styles.adminTable}>
             <thead>
               <tr>
-                <th>Negocio & Enlaces</th>
+                <th>Negocio</th>
                 <th>Dueño & Contacto</th>
-                <th>Estado de Suscripción</th>
+                <th>Suscripción</th>
                 <th>Plan SaaS</th>
-                <th>Cobros Directos MP</th>
+                <th>Cobros MP</th>
                 <th>Actividad</th>
-                <th>Bypass (Acceso Libre)</th>
-                <th>Dominio Propio</th>
+                <th>Bypass</th>
+                <th>Dominio</th>
                 <th>Acciones</th>
               </tr>
             </thead>
@@ -670,16 +670,17 @@ export default function SuperAdminPage() {
                   return (
                     <tr key={biz.id}>
                       {/* 1. Negocio y Enlaces */}
-                      <td>
-                        <div style={{ fontWeight: "700", color: "var(--foreground)", fontSize: "14px" }}>
+                      <td style={{ maxWidth: "230px" }}>
+                        <div style={{ fontWeight: "700", color: "var(--foreground)", fontSize: "13.5px" }}>
                           {biz.name}
                         </div>
-                        <div style={{ display: "flex", gap: "8px", alignItems: "center", marginTop: "4px" }}>
+                        <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap", marginTop: "4px" }}>
                           <a 
                             href={`/${biz.slug}`} 
                             target="_blank" 
                             rel="noreferrer"
                             className={styles.businessLink}
+                            style={{ wordBreak: "break-all" }}
                             title="Ver página pública de reservas"
                           >
                             /{biz.slug} ↗
@@ -704,10 +705,10 @@ export default function SuperAdminPage() {
                       <td>
                         <div style={{ fontWeight: "600", color: "#1e293b" }}>{biz.ownerName}</div>
                         {biz.email ? (
-                          <div style={{ marginTop: "2px" }}>
+                          <div style={{ marginTop: "2px", wordBreak: "break-all" }}>
                             <a
                               href={`mailto:${biz.email}`}
-                              style={{ fontSize: "12px", color: "#0066FF", textDecoration: "none" }}
+                              style={{ fontSize: "11.5px", color: "#0066FF", textDecoration: "none" }}
                               title="Enviar correo"
                             >
                               ✉️ {biz.email}
@@ -832,11 +833,13 @@ export default function SuperAdminPage() {
                               color: "#64748b",
                               padding: "4px 8px",
                               borderRadius: "6px",
-                              fontSize: "11.5px",
+                              fontSize: "11px",
                               fontWeight: "600",
+                              whiteSpace: "nowrap",
+                              display: "inline-block",
                             }}
                           >
-                            – Solo en local
+                            – Solo local
                           </span>
                         )}
                       </td>
