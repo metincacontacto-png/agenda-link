@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import type { BusinessAppointmentDTO } from "@/features/businesses/contracts";
 import { getSlotUtcRange } from "@/features/schedule/use-admin-calendar";
 import styles from "../admin.module.css";
@@ -41,7 +42,11 @@ export default function AgendaTab({
   onBlockSlot,
   onUnblockSlot,
 }: AgendaTabProps) {
-  const nowMs = Date.now();
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
   const minNoticeCutoffMs = nowMs + minNoticeHours * 60 * 60 * 1000;
 
   const getBlockForSlot = (date: Date, hour: string) => {
