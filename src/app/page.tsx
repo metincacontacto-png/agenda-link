@@ -48,6 +48,10 @@ const faqs = [
     a: "No. El panel te guía en 5 pasos: personalizar tu landing, cargar servicios, vincular WhatsApp, instalar la app en tu celular y compartir tu link. Se hace en una tarde.",
   },
   {
+    q: "¿Qué pasa si ya uso otro sistema de agendamiento? ¿Hacen la migración?",
+    a: "Sí. Nuestro equipo realiza la migración completa desde tu sistema actual (servicios, precios, profesionales, horarios y base de clientes) en menos de 24 horas, para que hagas el cambio sin perder información ni detener tus reservas. Solo escríbenos por WhatsApp al +56 9 8596 7325 o a hola@agendalink.cl.",
+  },
+  {
     q: "¿Cómo funcionan los recordatorios por WhatsApp?",
     a: "Desde tu panel de administración, envías un recordatorio personalizado a cada cliente por WhatsApp con un solo clic. Es 100% gratuito, sin límites ni costos adicionales por mensaje.",
   },
@@ -272,6 +276,12 @@ export default function HomePage() {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                   <path d="M5 12l5 5L20 7" />
                 </svg>
+                Migración en &lt; 24 h
+              </div>
+              <div>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <path d="M5 12l5 5L20 7" />
+                </svg>
                 Todo Chile
               </div>
             </div>
@@ -456,6 +466,81 @@ export default function HomePage() {
           <span>apps que tu cliente tenga que descargar</span>
         </div>
       </div>
+
+      {/* ===== BANNER DESTACADO: MIGRACIÓN EN MENOS DE 24 HORAS ===== */}
+      <section className={styles.migrationSec} id="migracion" aria-label="Migración desde otro sistema de agendamiento">
+        <div className={styles.wrap}>
+          <div className={`${styles.migrationBanner} ${styles.rv}`}>
+            <div className={styles.migrationContent}>
+              <div className={styles.migrationBadge}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M17 2l4 4-4 4" />
+                  <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+                  <path d="M7 22l-4-4 4-4" />
+                  <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+                </svg>
+                Migración asistida · Sin fricción
+              </div>
+              <h2>
+                ¿Ya usas otro sistema de agendamiento?{" "}
+                <span className={styles.gradText}>Te migramos en menos de 24 horas.</span>
+              </h2>
+              <p>
+                Nuestro equipo traspasa todo tu negocio desde tu plataforma actual a AgendaLink para que hagas el cambio sin perder datos, sin trabajo manual y sin detener tus reservas.
+              </p>
+              <div className={styles.migrationChips}>
+                <span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                  Servicios y precios
+                </span>
+                <span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                  Profesionales y horarios
+                </span>
+                <span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                  Base de clientes
+                </span>
+                <span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                  Cero interrupciones
+                </span>
+              </div>
+            </div>
+
+            <div className={styles.migrationCard}>
+              <div className={styles.migrationTimeStat}>
+                <strong>&lt; 24 h</strong>
+                <span>Tu negocio migrado y operativo</span>
+              </div>
+              <a
+                href={`https://wa.me/56985967325?text=${encodeURIComponent(
+                  "Hola AgendaLink, ya uso otro sistema de agendamiento y quiero coordinar la migración en menos de 24 horas."
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.migrationWaBtn}
+              >
+                Solicitar migración
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 5l7 7-7 7" />
+                </svg>
+              </a>
+              <span className={styles.migrationSubLink}>
+                O escríbenos a <a href="mailto:hola@agendalink.cl">hola@agendalink.cl</a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* ===== PROBLEMA / SOLUCIÓN ===== */}
       <section className={styles.section}>
@@ -1323,7 +1408,11 @@ export default function HomePage() {
             </ul>
           </div>
         </div>
-        <p className={styles.plansFoot}>Precios en pesos chilenos con IVA incluido. Emitimos boleta o factura electrónica con desglose de IVA (19%). Cancela o cambia de plan cuando quieras.</p>
+        <p className={styles.plansFoot}>
+          Precios en pesos chilenos con IVA incluido. Emitimos boleta o factura electrónica con desglose de IVA (19%). Cancela o cambia de plan cuando quieras.
+          <br />
+          <strong>¿Vienes de otro sistema de agendamiento?</strong> Hacemos tu migración completa en menos de 24 horas.
+        </p>
       </section>
 
       {/* ===== FAQ ===== */}
